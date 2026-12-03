@@ -8,10 +8,10 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED = {f"FR-{n:03d}" for n in range(1, 25)} | {
+REQUIRED = {f"FR-{n:03d}" for n in range(1, 27)} | {
     f"NFR-{n:03d}" for n in range(1, 10)
 }
-CONTRACTS = ("runtime", "tools-and-policy", "providers-and-mcp", "storage-and-context")
+CONTRACTS = ("runtime", "tools-and-policy", "providers-and-mcp", "storage-and-context", "shipwright-workflow")
 
 
 def anchors(text):
@@ -54,7 +54,7 @@ def check(root):
         rows = re.findall(r"^\| ((?:FR|NFR)-\d{3}) \|", coverage.read_text(), re.M)
         for kind, items in (("PRD headings", headings), ("verification rows", rows)):
             if set(items) != REQUIRED or len(items) != len(REQUIRED):
-                errors.append(f"{kind}: expected each of 33 requirements once; "
+                errors.append(f"{kind}: expected each of {len(REQUIRED)} requirements once; "
                               f"missing={sorted(REQUIRED-set(items))}, count={len(items)}")
     current = [prd, root / "docs/04-architecture.md"]
     current += [root / f"docs/contracts/{name}.md" for name in CONTRACTS]
@@ -103,7 +103,7 @@ def main():
     if errors:
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Documentation checks passed: {count} current Markdown files, 33 requirement mappings, four contracts.")
+    print(f"Documentation checks passed: {count} current Markdown files, {len(REQUIRED)} requirement mappings, {len(CONTRACTS)} contracts.")
     return 0
 
 

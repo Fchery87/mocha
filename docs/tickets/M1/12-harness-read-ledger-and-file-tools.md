@@ -1,0 +1,22 @@
+# 12: Implement mocha-tools harness-owned read ledger and file/search tools
+
+Spec: [SLICE-004](../../slices/SLICE-004/spec.md) · [Tools and Policy](../../contracts/tools-and-policy.md#file-observations-and-patches) · [ADR-0005](../../adr/0005-harness-owned-read-ledger-and-flat-tool-schemas.md)
+Blocked by: M1/11
+Size: medium
+
+## Goal
+
+Create `mocha-tools` implementing the engine-internal read ledger (zero model-supplied `observation_id`), 1-step atomic new-file `write`, `read`, `edit`, staged multi-file `apply_patch`, enriched `grep`, `glob`, and `ls` matching `docs/contracts/tools.schema.json`.
+
+## Done when
+
+- [ ] `read`, `write`, `edit`, `apply_patch`, `grep` (`case_insensitive`, `glob`, `context_lines`, `files_with_matches`), `glob`, and `ls` (`max_depth`, `include_hidden`, `max_entries`) validate strictly against `docs/contracts/tools.schema.json` with zero model-supplied `observation_id` fields.
+- [ ] Harness read ledger records canonical path, `dev`/`ino`, SHA-256 hash, observed spans, and redacted ranges internally; overwriting an existing file requires a current full read; targeted `edit` requires observed spans; **creating a brand-new absent file via `write` succeeds in 1 call** using atomic absent check (`O_CREAT | O_EXCL` semantics).
+- [ ] Built-in file mutations publish atomically per file (temp + preserve mode + file & directory `fsync`), reject symlink/hard-link/binary targets without mutation, and serialize overlapping mutations while allowing up to 4 concurrent safe reads.
+- [ ] `apply_patch` validates and stages all targets first, then publishes atomically per file; on second-file failure it reports exact changed, failed, and pending paths + hashes with zero false success or blind rollback (`004-A03`).
+- [ ] Unhappy paths handled: stale files return `stale_observation` + reread instruction; absent/ambiguous `edit` returns closest-match + whitespace hint without mutating; redacted full-file views block blind overwrites (`004-A02`).
+- [ ] Full `cargo test --workspace` and `clippy` pass.
+
+## Notes
+
+- Keep `tool_result.read_observation` populated in protocol/log records for auditability even though models never pass `observation_id` back.

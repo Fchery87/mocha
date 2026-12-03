@@ -5,6 +5,12 @@
     "theme": "dark"
   },
   "default_mode": "auto",
+  "default_thinking_level": "medium",
+  "workflow": {
+    "enabled": true,
+    "auto_pair_plan_mode": true,
+    "enforce_build_evidence_gate": true
+  },
   "limits": {
     "provider_steps": 50,
     "tool_calls": 200,

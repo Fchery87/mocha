@@ -1,43 +1,42 @@
-# SLICE-016: native ChatGPT connection and account lifecycle
+# SLICE-016: built-in single-lane Shipwright engineering workflow
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Requirements: FR-008, FR-006, FR-007, FR-020, NFR-002, NFR-003, NFR-007, NFR-009. Prerequisites: [004](../SLICE-004/spec.md), [015](../SLICE-015/spec.md).
+Status: specified from PRD Revision 6, [Shipwright workflow contract](../../contracts/shipwright-workflow.md), and [ADR-0006](../../adr/0006-native-single-lane-shipwright-workflow.md); implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Lane: lane-d-shipwright. Requirements: FR-025, FR-011, FR-022, NFR-002, NFR-005, NFR-009. Prerequisites: [009](../SLICE-009/spec.md), [011](../SLICE-011/spec.md), [014](../SLICE-014/spec.md).
 
 ## User-visible result
 
-An eligible user explicitly signs Mocha into ChatGPT and completes a supported coding-tool turn using that connection. API-key connections remain independently usable and logout/expiry/revocation do not corrupt history or leak tokens.
+Mocha ships with the **Shipwright** engineering workflow built directly into the engine, protocol v1, session storage, and TUI. Developers drive structured projects end-to-end with `/workflow`, `/context`, `/sharpen`, `/spec`, `/tickets`, `/build [ticket]`, `/verify`, `/review`, `/ship`, `/learn`, `/retro`, and side doors `/debug`, `/vet`, `/decide`, `/handoff` — backed by automatic mode pairing, evidence-gated "done" checks, human approval on irreversible ship actions, durable stage resume, and Rail/Top-Bar visibility.
 
 ## Interfaces and behavior
 
-Complete the distinct [official SIWC profile](../../contracts/providers-and-mcp.md#native-chatgpt-sign-in), following feasibility evidence from 004. `mocha login chatgpt`, `mocha logout chatgpt` and the provider picker use the same one-account-per-auth-method lifecycle. OpenAI BYOK and ChatGPT are separate connections, with explicit selection and no silent fallback between allowances.
+Implement `mocha-workflow` and wire it into `mocha-engine`, `mocha-proto`, `mocha-store`, and `mocha-tui` per [shipwright-workflow.md](../../contracts/shipwright-workflow.md):
 
-Use Mocha's issued registration/client ID, stable opaque host identity, PKCE/state/nonce, granted inference checks and temporary 127.0.0.1 callback. Login expires after five minutes or explicit cancellation and closes the listener. A browserless/noninteractive invocation returns an actionable input-required outcome rather than borrowing another client's token/device flow. Token-bearing callback URLs never enter logs or transcripts.
-
-Use the public Responses endpoint, account-specific model list, store:false, stream:true and complete local input history. Do not send unsupported ordinary BYOK fields or hosted tools. Only response.completed is successful inference, even if text already streamed. Cross-process credential generations serialize refresh/logout. Distinguish local credential deletion from confirmed remote revocation. Eligibility/quota/permission/refresh failures keep history intact and require explicit user recovery.
+1. **Slash commands & headless flags:** Implement all 15 built-in Shipwright commands plus `/workflow off|status` in TUI and `--workflow <stage>` / `--ticket <id-or-path>` in `mocha run`. Freeform usage outside any workflow (`stage: none`) remains unchanged.
+2. **Read-only workspace convention discovery:** Parse `AGENTS.md` `## Shipwright settings` (`specs_dir`, `tickets_dir`, `decisions_dir`, `glossary_path`, `handoffs_dir`, `retros_dir`) with canonical defaults without executing repository code or bypassing project trust (`FR-013`). Discovered files taint session context per `FR-015`.
+3. **Protocol & durable stage state:** Transitions call `set_workflow_stage`, emit `workflow_changed`, and append durable `workflow_changed` JSONL records. Resuming a session reconstructs active stage, bound ticket, and gate status without auto-executing work.
+4. **Stage-aware mode pairing & done gates:**
+   - Read-only stages (`/sharpen`, `/review`, `/vet`) default to `plan` mode; explicit user override is visible and reversible.
+   - `/build [ticket]` loads the ticket's `Done when` checklist, guides test-first (`red → green → refactor`), and tracks workspace mutations vs. recorded passing check evidence (`evidence_id`). If mutations occurred after the last passing check (or checks failed), Mocha marks the turn receipt `done · not verified` or `done · checks failing` and refuses to mark the ticket done.
+   - `/review` structures output across the 3 Shipwright axes (**Spec**, **Standards**, **Failure**) + security pass, grouped by severity (`blocker`, `should fix`, `consider`) with `file:line` citations.
+   - `/ship` forces explicit human confirmation via the dock (or stops with `approval_required` exit 3 in headless/unattended) before irreversible operations (`git push`, PR creation, branch merge, tag publish) even when `mode == auto`.
+   - `/learn` prepares a concise dated rule for `AGENTS.md` `## Lessons` and shows a diff for confirmation before writing.
+5. **TUI presentation:** Top bar/composer displays the active stage badge alongside permission mode; the wide Rail renders the **Workflow** section (stage, bound ticket, live evidence gate status).
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 016-A01 | Real registered eligible inference | Record Mocha registration, selected account/model/profile and successful tool-capable completed response without retaining credentials. |
-| 016-A02 | PKCE/state/nonce or callback failure | Reject wrong/missing identity evidence, close listener and retain no plaintext token. |
-| 016-A03 | Timeout/cancel/browserless login | Clear actionable outcome, no stale listener or invented fallback auth flow. |
-| 016-A04 | Forbidden BYOK request fields | Profile fixtures prove excluded fields are not serialized and required storage/stream settings are set. |
-| 016-A05 | Concurrent refresh/logout | Serialized protected generations; logout cannot be undone by an old refresher. |
-| 016-A06 | Rotated-token save failure | Uncertain refresh stops reuse of obsolete tokens and asks for reconciliation/sign-in. |
-| 016-A07 | Quota/eligibility/error after partial text | Failure remains failure; no false Done or silent BYOK charge. |
+| 016-A01 | `/workflow` router & convention discovery | Reads `AGENTS.md` settings read-only, detects repo state accurately, recommends next stage without elevating trust. |
+| 016-A02 | Mode pairing in `/sharpen` & `/review` | Enters `plan` mode by default; blocks agent mutations unless user explicitly changes mode; override stays visibly labelled. |
+| 016-A03 | `/build` evidence-backed done gate | Refuses to report ticket complete when edits occurred after last passing test or tests failed; passes only after recorded passing tool evidence. |
+| 016-A04 | `/ship` irreversible human gate | Even in `auto` mode, `git push`/PR/merge requires explicit dock approval interactively and exits 3 (`approval_required`) in headless/unattended. |
+| 016-A05 | `/learn`, `/decide` & `/handoff` artifacts | Proposes dated, deduplicated lesson for `AGENTS.md`, numbered ADR under `docs/adr/`, and cold-start handoff note under `docs/handoffs/` with confirmation. |
+| 016-A06 | Durable resume & Rail/Top-Bar UI | Reopening a session restores `workflow_stage`, bound ticket, and gate status honestly via protocol v1 with zero automatic execution; Rail/Top Bar display matches at 80×24 and ≥140 cols. |
+| 016-A07 | Freeform escape (`/workflow off`) & security boundary | Returning to `stage: none` restores ordinary chat cleanly; no workflow command can bypass hard denies, containment, or credential redaction. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-016`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-016`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, PTY workflow tests, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-016/evidence/`.
 
 ## Dependencies and stop conditions
 
-Actual registration/eligibility is a required external gate, not a product choice to defer the feature. If the 004 spike failed, stop this dependent support/release claim until fixed or explicitly rescoped. Real login/inference is a deliberate maintainer action and is not run by CI or by a documentation audit.
-
-## Scope and decision status
-
-No multi-account switching/pools, Claude-plan access, proprietary backend routes, another client's registration reuse, plaintext tokens or undisclosed fallback billing.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+009 modes/dock, 011 checkpoints, and 014 full TUI rail are required. Multi-branch parallel `run-lanes` with git worktrees stays post-M3.

@@ -1,30 +1,30 @@
 # Mocha documentation
 
-Current baseline: November 14, 2026. The repository is in specification work. Product choices from the interview are recorded. The maintainer confirmed the complete handoff on November 14, 2026. SLICE-001 is ready for implementation. All 19 slices now have local specifications. No runtime, benchmark, account-access, or active-CI claim follows from these documents.
+Current baseline: December 3, 2026 (PRD Revision 6, Architecture Revision 8). The repository is in specification and Shipwright ticketing work; zero Rust application code exists yet. The maintainer confirmed the loop-first M0–M3 milestone restructure, harness-owned tool schemas, daily-driver ergonomics, and built-in single-lane Shipwright workflow on December 3, 2026. All 20 slices have local specifications and M0–M1 are cut into session-sized Shipwright tickets under [docs/tickets](tickets/README.md). No runtime, benchmark, account-access, or active Rust CI claim follows from these documents.
 
 ## Authority and reading order
 
-1. [PRD revision 5](02-prd.md) defines scope, requirements, accepted decisions, and release gates.
-2. [Architecture revision 7](04-architecture.md) defines ownership and delivery dependencies.
-3. [Runtime](contracts/runtime.md), [tools and policy](contracts/tools-and-policy.md), [providers and MCP](contracts/providers-and-mcp.md), and [storage and context](contracts/storage-and-context.md) define shared engineering behavior.
-4. [Verification](verification.md) maps every requirement to evidence and fixes benchmark rules.
-5. [The slice index](slices/README.md) links all 19 local specifications and their dependency graph. [SLICE-001](slices/SLICE-001/spec.md) begins the build.
-6. [UI design](../DESIGN.md) supplies current visual interactions within the PRD scope. [Feature roadmap](FEATURES.md) separates MVP from later ideas.
+1. [AGENTS.md](../AGENTS.md) is the Shipwright entry point for commands, boundaries, decisions, and lessons.
+2. [PRD revision 6](02-prd.md) defines scope, M0–M3 milestones, requirements (`FR-001`–`FR-026`, `NFR-001`–`NFR-009`), accepted decisions, and release gates.
+3. [Architecture revision 8](04-architecture.md) defines crate ownership, dependency baseline, and parallel delivery lanes.
+4. [Runtime](contracts/runtime.md), [tools and policy](contracts/tools-and-policy.md), [providers and MCP](contracts/providers-and-mcp.md), [storage and context](contracts/storage-and-context.md), [Shipwright workflow](contracts/shipwright-workflow.md), and [boundary payloads](contracts/boundary-payloads.md) define shared engineering behavior.
+5. [Verification](verification.md) maps every requirement to evidence and fixes calibrated benchmark rules.
+6. [The slice index](slices/README.md) links all 20 local specifications and their parallel dependency graph. [The ticket index](tickets/README.md) breaks M0 and M1 into session-sized Shipwright tickets starting with [Ticket 01](tickets/M0/01-toolchain-and-dep-spike.md).
+7. [UI design](../DESIGN.md) supplies reconciled visual interactions within the PRD scope. [Feature roadmap](FEATURES.md) separates MVP from later ideas.
 
-The [glossary](../GLOSSARY.md) defines terms. [ADRs](adr/0001-bounded-local-recovery-storage.md) record costly tradeoffs. Research explains evidence and uncertainty; it cannot expand scope or override current contracts. Conflicts require updating the owning specification and affected references before implementation.
+The [glossary](../GLOSSARY.md) defines terms. [ADRs](adr/0001-bounded-local-recovery-storage.md) (`0001`–`0007`) record costly tradeoffs. Research explains evidence and uncertainty; it cannot expand scope or override current contracts. Conflicts require updating the owning specification and affected references before implementation.
 
 ## Settled handoff
 
-M0 builds a measured mock skeleton. M1 delivers both clients, real tools after minimum containment, durable sessions, all four API families and twelve API-key providers plus Custom. Users choose their model explicitly. M2 delivers the full safety/UI experience, rewind, tools-only MCP, required native ChatGPT sign-in, and verified Linux releases.
+- **M0 (`SLICE-001`):** Measured mock skeleton, dependency/static-musl spike, protocol v1, and CI.
+- **M1 (`SLICE-002`–`SLICE-007`):** Loop-first usable coding agent — headless + plain TUI, durable sessions, Anthropic Messages + OpenAI Responses with prompt caching, minimum containment (with optional loopback-only profile), harness-owned read ledger & flat tool schemas, live streaming, compaction, `@` file mentions, and `!` shell escape.
+- **M2 (`SLICE-008`–`SLICE-017`):** Full daily-driver workbench (executed across parallel lanes) — complete 12-provider catalog + 4 API families, permission modes (`auto`, `approve`, `plan`, `unattended`), project trust + approval-gated `web_fetch`, covered checkpoints/rewind, complete Linux containment + injection regression, local/static-bearer MCP tools, full TUI (`ctrl+g`, `/diff`, search, source copy, rail, themes), and **built-in single-lane Shipwright workflow**.
+- **M3 (`SLICE-018`–`SLICE-020`):** External third-party gates and public distribution — native ChatGPT sign-in (SIWC), remote MCP browser OAuth/CIMD, and verified static Linux `x86_64` + `aarch64` signed releases.
 
-Retention is explicit, recovery coverage is bounded, history/checkpoints are private plaintext, known harness credentials stay protected, and uncertain effects never blindly replay. Headless missing approval/input stops distinctly. Numeric performance targets include safety and persistence costs.
-
-The interview choices and delegated mode finalization are recorded. All five findings in the [semantic gap audit](reviews/2026-11-14-prd-gap-audit.md) now have specification closures. Canonical modes are auto, approve, plan and explicitly selected unattended. There is no cumulative token cap. Independent cancellation, the 30-second blocked-delivery timeout, shared-state coordination, and first-command prerequisites are specified. All affected runtime checks remain pending. No claim of universal completeness or a hiccup-free build follows from closing these findings.
-
-The [final per-slice review](reviews/2026-11-14-final-slice-review.md) records engineering closures and the confirmed remote MCP OAuth choice. Remaining work includes ticketing and execution evidence: dependency/static-build resolution, performance calibration, actual containment/durability tests, adapter fixtures and usable model paths, early SIWC feasibility, and independently graded coding workflows. A failure blocks its dependent claim and requires repair or an explicit scope revision.
+Retention is explicit, recovery coverage is bounded, history/checkpoints are private plaintext, known harness credentials stay protected, and uncertain effects never blindly replay. Headless missing approval/input stops distinctly. Performance budgets separate in-process harness overhead (`≤ 1 ms`) from honestly measured OS `fsync` and shadow-Git checkpoint I/O.
 
 ## Research provenance
 
 [Market/build-readiness report](research/2026-11-14-mocha-market-and-build-readiness.md), [source inventory](research/2026-11-14-mocha-research-sources.json), and [dependency metadata](research/2026-11-14-mocha-dependency-evidence.json) distinguish dated publications, mutable documentation, registry checks, and untested assumptions. The [November 10 blueprint](research/2026-11-10-mocha-engineering-blueprint.md) is historical.
 
-Run `python3 scripts/check_docs.py --self-test` for structural documentation checks and `python3 scripts/check_permission_contract.py --self-test` for mode acceptance-example consistency. Semantic review and implementation verification remain separate.
+Run `python3 scripts/check_docs.py --self-test`, `python3 scripts/check_slices.py --self-test`, and `python3 scripts/check_permission_contract.py --self-test` for structural documentation, slice-graph, and mode checks. Run `check_boundary_schemas.py --self-test`, `check_model_schema.py`, and `check_acceptance_corpus.py` in CI or a host with `jsonschema` and `rustc`. Semantic review and implementation verification remain separate.

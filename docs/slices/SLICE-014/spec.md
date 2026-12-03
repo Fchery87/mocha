@@ -1,46 +1,33 @@
-# SLICE-014: tools-only MCP across explicit protocol profiles
+# SLICE-014: full TUI navigation, search, source copy, editor, diff, rail and accessibility
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Requirements: FR-016, FR-011, FR-012, FR-013, FR-015, NFR-002, NFR-005, NFR-006, NFR-009. Prerequisites: [013](../SLICE-013/spec.md).
+Status: specified from PRD Revision 6 and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Lane: lane-c-tui (parallel with Lanes A & B after 009/011). Requirements: FR-019, FR-018, FR-021, FR-026, NFR-001, NFR-008, NFR-009. Prerequisites: [007](../SLICE-007/spec.md), [009](../SLICE-009/spec.md), [011](../SLICE-011/spec.md).
 
 ## User-visible result
 
-Users invoke trusted, explicitly configured MCP tools over stdio or Streamable HTTP with honest capability/version support and the same authorization/evidence semantics as built-ins.
+Users get the complete daily-driver [DESIGN.md](../../../DESIGN.md) terminal interface: rock-solid scroll anchors, transcript search, truthful source copy, `ctrl+g` (`$EDITOR`), `/diff` viewer, wide rail (Tasks, Changed, Checkpoints, Workflow slot), welcome screen, Volt dark/light themes, inline parity, and full keyboard/80×24/NO_COLOR/reduced-motion accessibility.
 
 ## Interfaces and behavior
 
-Implement exactly the [MCP profile](../../contracts/providers-and-mcp.md#mcp-profile): revisions 2026-07-28 and 2025-11-25, tools only, stdio and Streamable HTTP. Keep current stateless discovery separate from older initialize negotiation. Select a profile from explicit configuration/negotiation; unsupported negotiation is an actionable failure, never guessed compatibility. Preserve server/resource identity in tool names and approvals.
+Implement full-screen virtual scrollback with stable source-block anchors (new output and resize never jump scrolled-back readers; `End` returns to live edge) plus inline layout parity. Add literal Unicode transcript search (`ctrl+t`, `/` while scrolled) over redacted original source history without blowing idle RSS, source selection excluding gutters/wrap artifacts with truthful OSC 52 status (`copy requested` when unacknowledged; manual source-viewer fallback on unavailable clipboard), and full hostile-escape sanitization.
 
-Discovery limits are 100 pages, 10,000 tools and 1 MiB per schema. Defer prompt schema insertion until needed. Cache at most five minutes or the shorter server TTL; profile/endpoint/account/schema changes invalidate affected definitions/grants. Validate every complete invocation against the current schema before durable intent/dispatch. Changed schema after an approval requires reevaluation.
-
-Project servers require trust and separate execution grants. Local server children use complete containment. Remote HTTP credentials bind to the intended resource/origin and never automatically forward across origins. Remote authentication includes both static server-scoped bearer/env references and the [confirmed browser OAuth profile](../../contracts/providers-and-mcp.md#remote-mcp-authentication). Implement resource/issuer discovery, PKCE/state validation, protected refresh/logout and pre-registration/CIMD with DCR compatibility fallback. Use the checked public metadata document and fixed loopback redirect. Headless/Unattended never opens a browser or waits for consent. Successful OAuth never overrides tool authorization. Never advertise unsupported sampling, resources, prompts or elicitation. Transport reconnection cannot repeat an uncertain mutation.
+Add daily-driver ergonomics (FR-026): `ctrl+g` external `$EDITOR` composer editing (safe temp file `0600`, terminal restore on return), `/diff` grouped full-width tinted diff overlay (`get_diff` protocol method; `d` from dock), polished `@` fuzzy file/folder picker and `!` local shell passthrough, wide-screen 36-col rail (`alt+r` toggle; Tasks, Changed, Checkpoints, plus Workflow section consumed by [SLICE-016](../SLICE-016/spec.md)), Welcome screen (cup mark with 3s steam, trust/connection badges, recent workspace sessions), async 100 ms OSC 11 dark/light detection, reduced motion, ASCII fallback, and `insta` layout snapshots across target widths/heights.
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 014-A01 | Two revisions × two transports | Independent fixtures prove lifecycle, discovery, call and result behavior for all advertised combinations. |
-| 014-A02 | Pagination/cache/schema changes | Bounded discovery, correct invalidation and no stale-approved-schema invocation. |
-| 014-A03 | Unknown effect or changed server identity | Approval required; Unattended/headless stops distinctly without execution. |
-| 014-A04 | Local server/resource escape | Actual containment/credential policy applies, not only model tool naming. |
-| 014-A05 | Remote credential/auth challenge | Static and OAuth profiles preserve resource/issuer binding. Missing state/PKCE, unsafe redirects, refresh/save/logout races and browserless consent fail actionably without key leakage. |
-| 014-A06 | Disconnect after remote effect | Outcome unknown, durable identity retained and no auto replay on reconnection. |
-| 014-A07 | Unsupported capabilities/input required | Truthful capability advertisement and typed unsupported response, no hang. |
-| 014-A08 | Hostile server content | 013 adversarial cases pass through actual MCP dispatch/effect checks. |
-| 014-A09 | CIMD, preregistration and DCR | Published client metadata/registered callbacks match; supported registration paths work without another client identity. |
-| 014-A10 | Successful OAuth then forbidden tool | Authentication does not override independent tool approval or absolute deny. |
+| 014-A01 | Scroll while streaming/resize | Same readable source anchor retained until explicit `End` live-edge navigation. |
+| 014-A02 | Long log/search | Accurate literal Unicode match navigation over 10k-record resume fixture within bounded memory. |
+| 014-A03 | Unicode/wrapped source copy & OSC 52 fallback | Copied source excludes gutters/wraps; unavailable OSC 52 offers truthful status + source-viewer fallback. |
+| 014-A04 | `ctrl+g` `$EDITOR` & `/diff` overlay | Composing multi-line prompts in `$EDITOR` restores TUI cleanly; `/diff` renders full-width tinted diffs via protocol v1. |
+| 014-A05 | Welcome, rail, keyboard-only & inline parity | All tasks, diffs, checkpoints, approvals and search controls reachable by keyboard at 80×24 and wide widths, in fullscreen and inline. |
+| 014-A06 | Dark/light, `NO_COLOR`, ASCII, reduced motion & escape sanitization | Readable without color/motion; idle redraws stop; untrusted OSC/CSI bytes cannot forge UI or control terminal. |
+| 014-A07 | Integrated TUI performance | Real full UI meets calibrated p99 keystroke (≤ 8 ms), streaming CPU (≤ 3%), and calibrated RSS ceiling. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-014`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-014`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `insta` snapshot tests, PTY tests, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-014/evidence/`.
 
 ## Dependencies and stop conditions
 
-Trust and complete containment must exist. Verify selected rmcp APIs against all four version/transport combinations before marking support. An SDK ProtocolVersion constant alone is not conformance evidence. Unsupported or rejected server auth must remain visible rather than silently downgraded to anonymous access. CIMD publication via the selected GitHub Pages project endpoint and actual SDK OAuth support are acceptance gates. Configure Pages only with the required publication authority; verify HTTP 200, application/json, exact client_id/body and no redirects. Preparing the source file is not that proof.
-
-## Scope and decision status
-
-No MCP resources/prompts/sampling/elicitation, legacy HTTP+SSE support, hosted provider MCP tools, arbitrary OAuth token passthrough or background unsolicited browser login. Remote MCP OAuth is confirmed MVP scope, independently of ChatGPT sign-in.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+007 plain TUI, 009 modes/dock, and 011 checkpoints are required. Does NOT wait on M3 SIWC (`SLICE-018`) or M3 MCP OAuth (`SLICE-019`).

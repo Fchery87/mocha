@@ -1,332 +1,210 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Mocha core tool requests v1",
+  "$id": "https://mocha.invalid/contracts/tools.schema.json",
+  "title": "Mocha flat core tool requests v1 (ADR-0005: harness-owned read ledger, no top-level argument oneOf)",
   "oneOf": [
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "read"
-        },
+        "name": { "const": "read" },
         "arguments": {
           "type": "object",
           "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "start_line": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "max_lines": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            }
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "start_line": { "type": "integer", "minimum": 1 },
+            "max_lines": { "type": "integer", "minimum": 1, "maximum": 10000 }
           },
-          "required": [
-            "path"
-          ],
+          "required": ["path"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "write"
-        },
+        "name": { "const": "write" },
         "arguments": {
           "type": "object",
           "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "content": {
-              "type": "string",
-              "maxLength": 1048576
-            },
-            "observation_id": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,80}$"
-            }
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "content": { "type": "string", "maxLength": 1048576 }
           },
-          "required": [
-            "path",
-            "content",
-            "observation_id"
-          ],
+          "required": ["path", "content"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "edit"
-        },
+        "name": { "const": "edit" },
         "arguments": {
           "type": "object",
           "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "old_text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 1048576
-            },
-            "new_text": {
-              "type": "string",
-              "maxLength": 1048576
-            },
-            "observation_id": {
-              "type": "string",
-              "pattern": "^[A-Za-z0-9_-]{1,80}$"
-            },
-            "replace_all": {
-              "type": "boolean"
-            }
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "old_text": { "type": "string", "minLength": 1, "maxLength": 1048576 },
+            "new_text": { "type": "string", "maxLength": 1048576 },
+            "replace_all": { "type": "boolean" }
           },
-          "required": [
-            "path",
-            "old_text",
-            "new_text",
-            "observation_id"
-          ],
+          "required": ["path", "old_text", "new_text"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "apply_patch"
-        },
+        "name": { "const": "apply_patch" },
         "arguments": {
           "type": "object",
           "properties": {
-            "patch": {
-              "type": "string",
-              "maxLength": 1048576
-            },
-            "observations": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{1,80}$"
-              }
-            }
+            "patch": { "type": "string", "minLength": 1, "maxLength": 1048576 }
           },
-          "required": [
-            "patch",
-            "observations"
-          ],
+          "required": ["patch"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "grep"
-        },
+        "name": { "const": "grep" },
         "arguments": {
           "type": "object",
           "properties": {
-            "pattern": {
-              "type": "string",
-              "maxLength": 4096
-            },
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "max_results": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            }
+            "pattern": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "glob": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "case_insensitive": { "type": "boolean" },
+            "context_lines": { "type": "integer", "minimum": 0, "maximum": 20 },
+            "files_with_matches": { "type": "boolean" },
+            "max_results": { "type": "integer", "minimum": 1, "maximum": 10000 }
           },
-          "required": [
-            "pattern"
-          ],
+          "required": ["pattern"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "glob"
-        },
+        "name": { "const": "glob" },
         "arguments": {
           "type": "object",
           "properties": {
-            "pattern": {
-              "type": "string",
-              "maxLength": 4096
-            },
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "max_results": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            }
+            "pattern": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "max_results": { "type": "integer", "minimum": 1, "maximum": 10000 }
           },
-          "required": [
-            "pattern"
-          ],
+          "required": ["pattern"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "ls"
-        },
+        "name": { "const": "ls" },
         "arguments": {
           "type": "object",
           "properties": {
-            "path": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
+            "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "max_depth": { "type": "integer", "minimum": 1, "maximum": 10 },
+            "include_hidden": { "type": "boolean" },
+            "max_entries": { "type": "integer", "minimum": 1, "maximum": 2000 }
           },
           "required": [],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "bash"
-        },
+        "name": { "const": "bash" },
         "arguments": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "operation": {
-                  "const": "run"
-                },
-                "command": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 65536
-                },
-                "cwd": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 4096
-                },
-                "timeout_ms": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 1800000
-                },
-                "background": {
-                  "type": "boolean"
-                }
-              },
-              "required": [
-                "operation",
-                "command"
-              ],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "operation": {
-                  "enum": [
-                    "status",
-                    "output",
-                    "kill"
-                  ]
-                },
-                "job_id": {
-                  "type": "string",
-                  "pattern": "^[A-Za-z0-9_-]{1,80}$"
-                }
-              },
-              "required": [
-                "operation",
-                "job_id"
-              ],
-              "additionalProperties": false
-            }
-          ]
+          "type": "object",
+          "properties": {
+            "command": { "type": "string", "minLength": 1, "maxLength": 65536 },
+            "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
+            "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 1800000 },
+            "background": { "type": "boolean" },
+            "network_profile": { "enum": ["off", "loopback"] }
+          },
+          "required": ["command"],
+          "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "todo"
-        },
+        "name": { "const": "bash_output" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "job_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+            "max_bytes": { "type": "integer", "minimum": 1, "maximum": 65536 }
+          },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "bash_status" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "job_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" }
+          },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "bash_kill" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "job_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" }
+          },
+          "required": ["job_id"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "todo" },
         "arguments": {
           "type": "object",
           "properties": {
@@ -335,78 +213,61 @@
               "items": {
                 "type": "object",
                 "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[A-Za-z0-9_-]{1,80}$"
-                  },
-                  "text": {
-                    "type": "string",
-                    "maxLength": 4096
-                  },
-                  "status": {
-                    "enum": [
-                      "pending",
-                      "active",
-                      "done"
-                    ]
-                  }
+                  "id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+                  "text": { "type": "string", "maxLength": 4096 },
+                  "status": { "enum": ["pending", "active", "done"] }
                 },
-                "required": [
-                  "id",
-                  "text",
-                  "status"
-                ],
+                "required": ["id", "text", "status"],
                 "additionalProperties": false
               },
               "maxItems": 200
             }
           },
-          "required": [
-            "items"
-          ],
+          "required": ["items"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
       "additionalProperties": false
     },
     {
       "type": "object",
       "properties": {
-        "name": {
-          "const": "ask_user"
-        },
+        "name": { "const": "ask_user" },
         "arguments": {
           "type": "object",
           "properties": {
-            "question": {
-              "type": "string",
-              "maxLength": 4096
-            },
+            "question": { "type": "string", "maxLength": 4096 },
             "options": {
               "type": "array",
-              "items": {
-                "type": "string",
-                "maxLength": 4096
-              },
+              "items": { "type": "string", "maxLength": 4096 },
               "maxItems": 20
             }
           },
-          "required": [
-            "question"
-          ],
+          "required": ["question"],
           "additionalProperties": false
         }
       },
-      "required": [
-        "name",
-        "arguments"
-      ],
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "web_fetch" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string", "format": "uri", "maxLength": 4096 },
+            "max_bytes": { "type": "integer", "minimum": 1024, "maximum": 2097152 },
+            "format": { "enum": ["markdown", "text", "raw"] }
+          },
+          "required": ["url"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
       "additionalProperties": false
     }
-  ],
-  "$id": "https://mocha.invalid/contracts/tools.schema.json"
+  ]
 }

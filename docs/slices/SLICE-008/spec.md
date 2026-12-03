@@ -1,43 +1,35 @@
-# SLICE-008: plain terminal daily workflow and M1 qualification
+# SLICE-008: complete 12-provider catalog, four API families, models.dev snapshot and SIWC probe
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M1. Requirements: FR-005, FR-006, FR-007, FR-018, FR-021, NFR-001, NFR-003, NFR-005, NFR-008, NFR-009. Prerequisites: [007](../SLICE-007/spec.md).
+Status: specified from PRD Revision 6 and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Lane: lane-a-providers (parallel with Lane B). Requirements: FR-006, FR-007, FR-008, FR-024, NFR-003, NFR-004, NFR-009. Prerequisites: [003](../SLICE-003/spec.md), [007](../SLICE-007/spec.md).
 
 ## User-visible result
 
-The maintainer completes an independently verified edit-test-repair task in headless and plain TUI. The UI shows real provider/model state, evidence, honest progress and actionable setup/doctor results.
+All twelve confirmed API-key providers plus Custom have guided setup and a supported coding-model path across all four API families (adding OpenAI Chat Completions and native Gemini Interactions alongside M1's Anthropic Messages and OpenAI Responses), backed by a reviewed bundled `models.dev` snapshot and explicit metadata refresh.
 
 ## Interfaces and behavior
 
-Implement the M1 subset of [UI design](../../../DESIGN.md): top bar, transcript/tool rows, activity, composer, diff tints and basic approvals. Unknown progress uses activity rather than elapsed-time percentages. Color and status meaning survive NO_COLOR/ASCII; dark/light display at 80×24 and resize preserve usable input/history. Keyboard paths reach all in-scope choices. Sanitize untrusted control/OSC/CSI sequences before rendering from the first streamed text/tool output, including sequences split across chunks. Only renderer-generated terminal controls may affect clipboard, title, hyperlinks or screen state.
+Complete [provider matrix and adapter profiles](../../contracts/providers-and-mcp.md): add OpenAI Chat Completions (including DeepSeek reasoning and Mistral tool profiles) and native Gemini Interactions (`store:false`, streaming, full local history). Provide `mocha models refresh [provider]`, `mocha providers test <provider>/<model>` (explicit charge notice), and `mocha providers import <path>`.
 
-The minimal setup controls from 003/004 remain the shared provider/model/default operations. A fresh non-mock install with no provider enters guided setup, never a plausible mock response. `mocha doctor` reports actual configuration, credential availability without values, external tools, capability failures, binary path shadowing and unavailable checks honestly.
+Bundle a lazily loaded, reviewed `models.dev` snapshot with upstream revision, hash, schema, observation date, and retained MIT notice (keeping startup/RSS overhead off the idle path per [ADR-0007](../../adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md)). Keep catalog-listed, connected, account-discovered, fixture-verified, and live-tested states distinct. Include dated standard-endpoint notices (FR-024; no Z.ai Coding Plan preset).
 
-For each preset, record a supported coding-model path and full stream/tool/error qualification against its declared family. Live-account observations remain distinct from deterministic fixture support. The representative task repository/version and independent grader are frozen before the acceptance run. Record model/profile, task budget, final patch, actual verification output and human interventions. Failing checks require repair or an explicit scope revision.
+Run an early, non-blocking SIWC registration/eligibility feasibility probe here so M3 [SLICE-018](../SLICE-018/spec.md) has real findings early without blocking M2 daily-driver readiness ([ADR-0004](../../adr/0004-loop-first-milestones-and-decoupled-external-gates.md)).
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 008-A01 | Headless and TUI edit-test-repair | Both complete the same fixed task and independently graded project checks; evidence identifies actual commands/results. |
-| 008-A02 | All twelve providers | Usable guided setup and declared coding-tool profile, with dated fixtures and honest account availability. |
-| 008-A03 | Unknown progress and evidence receipt | No invented completion percentage, billing guarantee or tests-passed claim without recorded evidence. |
-| 008-A04 | Resize/NO_COLOR/ASCII/80×24 | Readable state, accessible input and correct terminal restoration on all terminal outcomes. |
-| 008-A05 | Doctor failure | Missing capabilities/tools/credentials shown without secret values or false passed checks. |
-| 008-A06 | Regression replay | Reconstructs mechanics without live effects; untrusted stream/patch/config cases are exercised. |
-| 008-A07 | Performance qualification | Applicable real-subsystem budgets include engine, persistence, checkpoints where present and policy costs. |
+| 008-A01 | All twelve presets and Custom | Each supports guided API-key connection, explicit coding-model selection, flat-tool fixtures and actionable unsupported states. |
+| 008-A02 | Metadata refresh | No inference charge, background poll, override loss, default change or stale-generation overwrite; lazy load protects idle RSS. |
+| 008-A03 | Chat Completions & Gemini Interactions fidelity | Fragmented UTF-8/events, interleaved calls, reasoning, images where supported and usage preserve required identities. |
+| 008-A04 | Transient failures | At most three bounded pre-output attempts; no automatic retry after semantic output or uncertain effects. |
+| 008-A05 | Missing limits/unsupported capability | Interactive input or headless exit 2; no guessed limits or silent paid-model fallback. |
+| 008-A06 | Custom/import endpoint security & notices | Unsafe URL/auth rejected; credential rebinding requires approval; Z.ai standard API distinct from Coding Plan. |
+| 008-A07 | Early SIWC feasibility report | Records registration/eligibility/inference findings or a visible M3 blocked gate without delaying M2. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-008`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-008`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-008/evidence/`.
 
 ## Dependencies and stop conditions
 
-001–007 behavior and evidence are required for M1 completion. Real paid calls are deliberate maintainer actions, never CI. A lack of a key may leave live entitlement unverified but cannot be hidden as a passed model test. Every claimed provider path still needs its contractual fixture and setup proof.
-
-## Scope and decision status
-
-No full transcript search/copy/rail, rich project trust UI, full modes, rewind, MCP or required native ChatGPT login completion. These remain later slices. Passing a mock task does not establish real coding quality.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+003 provider framework and 007 M1 coding loop are required. Runs in parallel with Lane B (`SLICE-009`–`SLICE-013`).

@@ -6,11 +6,10 @@
     }
   },
   {
-    "name": "bash",
+    "name": "write",
     "arguments": {
-      "operation": "run",
-      "command": "printf fixture",
-      "background": false
+      "path": "src/new_module.rs",
+      "content": "pub fn ready() -> bool { true }\n"
     }
   },
   {
@@ -18,8 +17,46 @@
     "arguments": {
       "path": "fixture.txt",
       "old_text": "a",
-      "new_text": "b",
-      "observation_id": "obs-1"
+      "new_text": "b"
+    }
+  },
+  {
+    "name": "grep",
+    "arguments": {
+      "pattern": "fn main",
+      "glob": "*.rs",
+      "case_insensitive": false,
+      "context_lines": 2
+    }
+  },
+  {
+    "name": "ls",
+    "arguments": {
+      "path": "src",
+      "max_depth": 2,
+      "include_hidden": false
+    }
+  },
+  {
+    "name": "bash",
+    "arguments": {
+      "command": "printf fixture",
+      "background": false,
+      "network_profile": "off"
+    }
+  },
+  {
+    "name": "bash_output",
+    "arguments": {
+      "job_id": "job-1",
+      "max_bytes": 4096
+    }
+  },
+  {
+    "name": "web_fetch",
+    "arguments": {
+      "url": "https://example.com/docs",
+      "format": "markdown"
     }
   }
 ]

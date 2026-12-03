@@ -63,5 +63,56 @@
       "origin_kind": "project_instruction",
       "origin_ref": "AGENTS.md"
     }
+  },
+  {
+    "protocol_version": 1,
+    "request_id": "r4",
+    "method": "set_workflow_stage",
+    "session_id": "session-fixture",
+    "params": {
+      "stage": "build",
+      "ticket_id": "T-01"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "type": "tool_output_delta",
+    "session_id": "session-fixture",
+    "turn_id": "turn-fixture",
+    "sequence": 4,
+    "durable_sequence": 3,
+    "payload": {
+      "call_id": "call-1",
+      "stream": "stdout",
+      "chunk": "running 4 tests\n"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "type": "usage_updated",
+    "session_id": "session-fixture",
+    "turn_id": "turn-fixture",
+    "sequence": 5,
+    "durable_sequence": 3,
+    "payload": {
+      "input_tokens": 1200,
+      "output_tokens": 250,
+      "cached_input_tokens": 900,
+      "context_used_tokens": 1450,
+      "context_window_tokens": 200000,
+      "source": "provider_reported"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "type": "workflow_changed",
+    "session_id": "session-fixture",
+    "sequence": 6,
+    "durable_sequence": 6,
+    "payload": {
+      "stage": "build",
+      "ticket_id": "T-01",
+      "gate_status": "unverified"
+    }
   }
 ]

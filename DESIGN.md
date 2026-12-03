@@ -1,8 +1,8 @@
 # Mocha — DESIGN.md
 
-**Status:** visual reference reconciled November 14, 2026. [PRD](docs/02-prd.md) and [runtime contract](docs/contracts/runtime.md) govern scope and behavior. Visuals below describe intended components, not implemented screens.
+**Status:** visual reference reconciled December 3, 2026. [PRD](docs/02-prd.md) (Rev 6), [runtime contract](docs/contracts/runtime.md), and [Shipwright workflow contract](docs/contracts/shipwright-workflow.md) govern scope and behavior. Visuals below describe intended components, not implemented screens.
 
-Full with Volt is the default; inline is the fallback. Focus, agent command center, Lead mode, custom agents/skills, and model-generated summaries are future concepts. Sections 5, 6.2, and 6.3 and their shortcuts/settings do not enter the MVP. Extra palettes, advanced image protocols, arbitrary key remapping, and screen-reader mode are future enhancements unless separately specified. Dark/light, keyboard access, reduced motion, ASCII fallbacks, and NO_COLOR remain in scope.
+Full with Volt is the default; inline is the fallback. **Built-in single-lane Shipwright workflow (`FR-025`)**, `@` fuzzy file/folder mentions, `!` local shell passthrough, `ctrl+g` (`$EDITOR`), `/compact`, `/clear`, `/diff`, `/thinking`, and approval-gated `web_fetch` are all in MVP (M1–M2) scope. Focus, agent command center, Lead mode, multi-branch worktree `run-lanes`, custom agents/skills, and model-generated summaries remain future concepts (Sections 5, 6.2, and 6.3 and their shortcuts/settings do not enter M0–M3). Extra palettes, advanced image protocols, arbitrary key remapping, and screen-reader mode are future enhancements unless separately specified. Dark/light, keyboard access, reduced motion, ASCII fallbacks, and NO_COLOR remain in scope.
 
 The previous prototype branch/path is not present in this checkout and is not build evidence. The [architecture](docs/04-architecture.md) defines the current implementation sequence.
 
@@ -124,7 +124,7 @@ Next to it, the name is set in plain bold text (`mocha`). There's no custom lett
 
 | Form | Where |
 |---|---|
-| **Cup + name** | Welcome screen (centered, at heights ≥ 20) · README and social preview (SVG, dark and light, from the same grid via `assets/gen_logo.py`) |
+| **Cup + name** | Welcome screen (centered, at heights ≥ 20) · README and social preview (future SVG export from the same 15 × 10 grid) |
 | **`◒ mocha`** | Top bar · exit receipt · `mocha --version` · agent views. `◒` is a cup from above, half poured. |
 | **`◒`** | Terminal title prefix, notifications |
 
@@ -228,7 +228,7 @@ Consecutive tool calls of the same kind merge into one group. A running group sh
 | `◦ Edited <file>  +a −d  ⟲ n` | edit, write, patch | First 3 changed lines, then `⋯ n more lines · ctrl+o` |
 | `◦ Ran <command>  ✓ exit 0` | bash | Last 2 lines of output |
 | `▅ Running <command>  18/24 passed` | bash (live) | A live tail of 1–3 lines, with progress if parseable |
-| `◦ Fetched` | web_fetch, web_search | Titles + domains |
+| `◦ Fetched` | `web_fetch` (M2 approval-gated read-only URL fetch; `web_search` is post-MVP) | Title + domain + byte size |
 | `◦ Delegated <agent>` | delegate | One line + its final report |
 | `◦ Called <server>.<tool>` | MCP | One line + a summary |
 
@@ -278,18 +278,18 @@ Appears **only** when a person must act: a tier-3 permission, a question from th
 ### 4.10 Composer
 - It sits on the **same band as your sent messages**: a padding row, then `›` plus your input, then a padding row.
 - An accent `▌` edge appears while you type.
-- **Right side:** `opus-5.5 high · auto`. The mode is in `accent` and bold when it isn't `auto` (e.g. **approve**, **plan**).
-- The placeholder is `ask mocha anything · / commands · @ files`.
+- **Right side:** `opus-5.5 high · auto` (plus active Shipwright stage badge when active, e.g., `opus-5.5 high · build · auto`). The mode is in `accent` and bold when it isn't `auto` (e.g. **approve**, **plan**).
+- The placeholder is `ask mocha anything · / commands · @ files · ! shell`.
 - Multi-line input grows to 8 rows, then scrolls.
 
 **Behavior:**
-- `enter` sends · `shift+enter` / `ctrl+j` newline · `ctrl+g` opens `$EDITOR`
-- `@` file and folder mention with fuzzy completion · `/` commands · `!` runs a shell command yourself
+- `enter` sends · `shift+enter` / `ctrl+j` newline · `ctrl+g` opens `$EDITOR` (M2)
+- `@` file and folder mention with fuzzy completion (M1) · `/` built-in and Shipwright commands · `!` runs a local shell command directly under user intent (M1)
 - **While Mocha works:**
   - `enter` queues the message for the next idle boundary.
   - `ctrl+enter` interjects now: the current step is interrupted.
   - `tab` queues the message as a follow-up instead.
-- `/attach <path>` shows a validated image attachment chip when the selected model supports images. Binary clipboard image import is later work. Large text pastes collapse to `[pasted 240 lines]`.
+- `/attach <path>` or dragging a supported image path into the terminal (M2 file-drop detection) shows a validated image attachment chip when the selected model supports images. Binary clipboard image import is later work. Large text pastes collapse to `[pasted 240 lines]`.
 - `↑` / `ctrl+r`: history and history search.
 
 ### 4.11 Footer
@@ -306,6 +306,7 @@ Hints drop from the right as the width shrinks (§8).
 
 ### 4.12 Rail (≥ 140 columns)
 A 36-column side panel that turns width into information. Sections appear only when they have content:
+- **Workflow (M2, FR-025):** active Shipwright stage (`sharpen` / `spec` / `tickets` / `build` / `verify` / `review` / `ship`), bound ticket ID/title, and done-gate status (`tests ✓` / `tests ✗` / `not verified`) backed by recorded evidence
 - **Plan:** `2 of 4`, with steps marked `✓` / spinner / `○`
 - **Tasks:** current-session todo items with pending, active, or done status. Multi-agent status is deferred.
 - **Changed:** files with `+a −d`
@@ -535,7 +536,7 @@ All motion shares one ~14 fps clock that runs **only while something is happenin
 | Animation clock | ~14 fps, only while working. 0 when idle. |
 | Idle | No periodic repaints/animation timers when nothing changes; record measured CPU |
 | Bytes per streaming frame | Only changed cells. Typically < 400 bytes. |
-| Whole-process idle memory | ≤ 12 MB, including the in-process engine and transcript/config state |
+| Whole-process idle memory | ≤ 12 MB M0 mock skeleton; M1/M2 calibrated empirically (hard ceiling ≤ 24 MB, see [ADR-0007](docs/adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md)) |
 
 - **Alternate screen** uses synchronized output where supported, with a normal rendering fallback. This reduces tearing but does not guarantee every terminal never tears.
 - **Transcript buffer:** Mocha owns scrollback.

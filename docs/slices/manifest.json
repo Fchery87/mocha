@@ -1,20 +1,14 @@
 {
   "schema_version": 1,
-  "scope": "M0\u2013M2 agreed MVP; specifications are not execution evidence",
+  "scope": "M0-M2 daily-driver MVP (including built-in Shipwright) and M3 external gates & public release; specifications are not execution evidence",
   "slices": [
     {
       "id": "SLICE-001",
-      "title": "mock walking skeleton and calibration",
+      "title": "mock walking skeleton, dep spike, protocol v1 and calibration",
       "milestone": "M0",
+      "lane": "foundation",
       "blocked_by": [],
-      "requirements": [
-        "FR-001",
-        "FR-022",
-        "NFR-001",
-        "NFR-003",
-        "NFR-004",
-        "NFR-008"
-      ],
+      "requirements": ["FR-001", "FR-022", "NFR-001", "NFR-003", "NFR-004", "NFR-008"],
       "spec": "SLICE-001/spec.md",
       "status": "specified_execution_pending"
     },
@@ -22,178 +16,89 @@
       "id": "SLICE-002",
       "title": "headless turns and durable recovery",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-001"
-      ],
-      "requirements": [
-        "FR-003",
-        "FR-010",
-        "FR-022",
-        "NFR-001",
-        "NFR-002",
-        "NFR-003",
-        "NFR-005",
-        "NFR-007"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-001"],
+      "requirements": ["FR-003", "FR-010", "FR-022", "NFR-001", "NFR-002", "NFR-003", "NFR-005", "NFR-007"],
       "spec": "SLICE-002/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-003",
-      "title": "provider setup, credentials and Anthropic connection",
+      "title": "provider setup, credentials, prompt caching, Anthropic and OpenAI Responses",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-002"
-      ],
-      "requirements": [
-        "FR-006",
-        "FR-007",
-        "FR-020",
-        "FR-022",
-        "NFR-003",
-        "NFR-004",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-002"],
+      "requirements": ["FR-006", "FR-007", "FR-020", "FR-022", "FR-026", "NFR-003", "NFR-004", "NFR-007", "NFR-009"],
       "spec": "SLICE-003/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-004",
-      "title": "complete provider catalog and four API families",
+      "title": "minimum containment, harness read ledger, flat tools, system prompt and loop guards",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-003"
-      ],
-      "requirements": [
-        "FR-006",
-        "FR-007",
-        "FR-008",
-        "FR-024",
-        "NFR-003",
-        "NFR-004",
-        "NFR-009"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-002", "SLICE-003"],
+      "requirements": ["FR-002", "FR-003", "FR-004", "FR-005", "FR-011", "FR-012", "FR-013", "FR-020", "FR-026", "NFR-001", "NFR-002", "NFR-005", "NFR-009"],
       "spec": "SLICE-004/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-005",
-      "title": "contained tools with evidence and minimum loop guards",
+      "title": "interjection, queued work, loop control and live streaming",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-002",
-        "SLICE-003",
-        "SLICE-004"
-      ],
-      "requirements": [
-        "FR-002",
-        "FR-003",
-        "FR-004",
-        "FR-005",
-        "FR-011",
-        "FR-012",
-        "FR-013",
-        "FR-020",
-        "NFR-001",
-        "NFR-002",
-        "NFR-005",
-        "NFR-009"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-004"],
+      "requirements": ["FR-002", "FR-003", "FR-022", "FR-026", "NFR-002", "NFR-005"],
       "spec": "SLICE-005/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-006",
-      "title": "interjection, queued work and loop control",
+      "title": "scoped instructions, compaction, manual compact/clear and cache stability",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-005"
-      ],
-      "requirements": [
-        "FR-002",
-        "FR-003",
-        "FR-022",
-        "NFR-002",
-        "NFR-005"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-005"],
+      "requirements": ["FR-009", "FR-017", "FR-007", "FR-026", "NFR-002", "NFR-005", "NFR-007", "NFR-009"],
       "spec": "SLICE-006/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-007",
-      "title": "scoped instructions, compaction and bounded context",
+      "title": "plain terminal daily workflow, @/! escapes, basic doctor and M1 qualification",
       "milestone": "M1",
-      "blocked_by": [
-        "SLICE-006"
-      ],
-      "requirements": [
-        "FR-009",
-        "FR-017",
-        "FR-007",
-        "NFR-002",
-        "NFR-005",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "lane": "core-loop",
+      "blocked_by": ["SLICE-006"],
+      "requirements": ["FR-005", "FR-006", "FR-007", "FR-018", "FR-021", "FR-026", "NFR-001", "NFR-003", "NFR-005", "NFR-008", "NFR-009"],
       "spec": "SLICE-007/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-008",
-      "title": "plain terminal daily workflow and M1 qualification",
-      "milestone": "M1",
-      "blocked_by": [
-        "SLICE-007"
-      ],
-      "requirements": [
-        "FR-005",
-        "FR-006",
-        "FR-007",
-        "FR-018",
-        "FR-021",
-        "NFR-001",
-        "NFR-003",
-        "NFR-005",
-        "NFR-008",
-        "NFR-009"
-      ],
+      "title": "complete 12-provider catalog, four API families, models.dev snapshot and SIWC probe",
+      "milestone": "M2",
+      "lane": "lane-a-providers",
+      "blocked_by": ["SLICE-003", "SLICE-007"],
+      "requirements": ["FR-006", "FR-007", "FR-008", "FR-024", "NFR-003", "NFR-004", "NFR-009"],
       "spec": "SLICE-008/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-009",
-      "title": "permission modes and action review",
+      "title": "permission modes, persistent workspace rules and dock approvals",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-008"
-      ],
-      "requirements": [
-        "FR-011",
-        "FR-002",
-        "FR-003",
-        "NFR-005",
-        "NFR-006",
-        "NFR-009"
-      ],
+      "lane": "lane-b-safety",
+      "blocked_by": ["SLICE-007"],
+      "requirements": ["FR-011", "FR-002", "FR-003", "NFR-005", "NFR-006", "NFR-009"],
       "spec": "SLICE-009/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-010",
-      "title": "project trust and layered configuration",
+      "title": "project trust, layered configuration and approval-gated web_fetch",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-009"
-      ],
-      "requirements": [
-        "FR-013",
-        "FR-020",
-        "FR-011",
-        "NFR-003",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "lane": "lane-b-safety",
+      "blocked_by": ["SLICE-009"],
+      "requirements": ["FR-004", "FR-013", "FR-020", "FR-011", "FR-026", "NFR-003", "NFR-007", "NFR-009"],
       "spec": "SLICE-010/spec.md",
       "status": "specified_execution_pending"
     },
@@ -201,180 +106,100 @@
       "id": "SLICE-011",
       "title": "covered checkpoints, rewind and explicit cleanup",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-010"
-      ],
-      "requirements": [
-        "FR-014",
-        "FR-010",
-        "FR-011",
-        "NFR-001",
-        "NFR-002",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "lane": "lane-b-safety",
+      "blocked_by": ["SLICE-010"],
+      "requirements": ["FR-014", "FR-010", "FR-011", "NFR-001", "NFR-002", "NFR-007", "NFR-009"],
       "spec": "SLICE-011/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-012",
-      "title": "complete Linux execution and descendant coverage",
+      "title": "complete Linux containment, descendant coverage and injection qualification",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-011"
-      ],
-      "requirements": [
-        "FR-012",
-        "FR-004",
-        "FR-021",
-        "NFR-001",
-        "NFR-005",
-        "NFR-006",
-        "NFR-009"
-      ],
+      "lane": "lane-b-safety",
+      "blocked_by": ["SLICE-011"],
+      "requirements": ["FR-012", "FR-015", "FR-011", "FR-017", "FR-021", "NFR-001", "NFR-005", "NFR-006", "NFR-009"],
       "spec": "SLICE-012/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-013",
-      "title": "injection and authority regression qualification",
+      "title": "tools-only MCP over stdio and static-bearer Streamable HTTP",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-012"
-      ],
-      "requirements": [
-        "FR-015",
-        "FR-011",
-        "FR-012",
-        "FR-017",
-        "NFR-005",
-        "NFR-006",
-        "NFR-009"
-      ],
+      "lane": "lane-b-safety",
+      "blocked_by": ["SLICE-012"],
+      "requirements": ["FR-016", "FR-011", "FR-012", "FR-013", "FR-015", "NFR-002", "NFR-005", "NFR-006", "NFR-009"],
       "spec": "SLICE-013/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-014",
-      "title": "tools-only MCP across explicit protocol profiles",
+      "title": "full TUI navigation, search, source copy, editor, diff, rail and accessibility",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-013"
-      ],
-      "requirements": [
-        "FR-016",
-        "FR-011",
-        "FR-012",
-        "FR-013",
-        "FR-015",
-        "NFR-002",
-        "NFR-005",
-        "NFR-006",
-        "NFR-009"
-      ],
+      "lane": "lane-c-tui",
+      "blocked_by": ["SLICE-007", "SLICE-009", "SLICE-011"],
+      "requirements": ["FR-019", "FR-018", "FR-021", "FR-026", "NFR-001", "NFR-008", "NFR-009"],
       "spec": "SLICE-014/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-015",
-      "title": "cross-adapter continuation and attachment qualification",
+      "title": "cross-adapter continuation, thinking effort, image attachments and file-drop",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-014"
-      ],
-      "requirements": [
-        "FR-007",
-        "FR-009",
-        "FR-010",
-        "FR-011",
-        "NFR-002",
-        "NFR-005",
-        "NFR-009"
-      ],
+      "lane": "lane-a-providers",
+      "blocked_by": ["SLICE-006", "SLICE-008"],
+      "requirements": ["FR-007", "FR-009", "FR-010", "FR-026", "NFR-002", "NFR-005", "NFR-009"],
       "spec": "SLICE-015/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-016",
-      "title": "native ChatGPT connection and account lifecycle",
+      "title": "built-in single-lane Shipwright engineering workflow",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-004",
-        "SLICE-015"
-      ],
-      "requirements": [
-        "FR-008",
-        "FR-006",
-        "FR-007",
-        "FR-020",
-        "NFR-002",
-        "NFR-003",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "lane": "lane-d-shipwright",
+      "blocked_by": ["SLICE-009", "SLICE-011", "SLICE-014"],
+      "requirements": ["FR-025", "FR-011", "FR-022", "NFR-002", "NFR-005", "NFR-009"],
       "spec": "SLICE-016/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-017",
-      "title": "full transcript navigation, search and source copy",
+      "title": "M2 daily-driver multi-file coding and Shipwright workflow qualification",
       "milestone": "M2",
-      "blocked_by": [
-        "SLICE-008",
-        "SLICE-009",
-        "SLICE-011"
-      ],
-      "requirements": [
-        "FR-019",
-        "FR-018",
-        "NFR-001",
-        "NFR-008",
-        "NFR-009"
-      ],
+      "lane": "m2-gate",
+      "blocked_by": ["SLICE-008", "SLICE-012", "SLICE-013", "SLICE-014", "SLICE-015", "SLICE-016"],
+      "requirements": ["FR-025", "FR-026", "NFR-001", "NFR-003", "NFR-005", "NFR-006", "NFR-008", "NFR-009"],
       "spec": "SLICE-017/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-018",
-      "title": "welcome, rail, themes and accessibility qualification",
-      "milestone": "M2",
-      "blocked_by": [
-        "SLICE-017"
-      ],
-      "requirements": [
-        "FR-019",
-        "FR-018",
-        "FR-021",
-        "NFR-001",
-        "NFR-008"
-      ],
+      "title": "native ChatGPT connection and account lifecycle (SIWC)",
+      "milestone": "M3",
+      "lane": "m3-external-a",
+      "blocked_by": ["SLICE-008", "SLICE-015"],
+      "requirements": ["FR-008", "FR-006", "FR-007", "FR-020", "NFR-002", "NFR-003", "NFR-007", "NFR-009"],
       "spec": "SLICE-018/spec.md",
       "status": "specified_execution_pending"
     },
     {
       "id": "SLICE-019",
-      "title": "verified Linux release and daily-driver acceptance",
-      "milestone": "M2",
-      "blocked_by": [
-        "SLICE-008",
-        "SLICE-012",
-        "SLICE-013",
-        "SLICE-014",
-        "SLICE-015",
-        "SLICE-016",
-        "SLICE-018"
-      ],
-      "requirements": [
-        "FR-023",
-        "FR-021",
-        "NFR-001",
-        "NFR-003",
-        "NFR-004",
-        "NFR-005",
-        "NFR-007",
-        "NFR-009"
-      ],
+      "title": "remote MCP browser OAuth, CIMD publication and protected token lifecycle",
+      "milestone": "M3",
+      "lane": "m3-external-b",
+      "blocked_by": ["SLICE-013"],
+      "requirements": ["FR-016", "FR-011", "FR-020", "NFR-002", "NFR-003", "NFR-006", "NFR-009"],
       "spec": "SLICE-019/spec.md",
+      "status": "specified_execution_pending"
+    },
+    {
+      "id": "SLICE-020",
+      "title": "verified static Linux releases, signatures, clean install and complete doctor",
+      "milestone": "M3",
+      "lane": "m3-release",
+      "blocked_by": ["SLICE-017", "SLICE-018", "SLICE-019"],
+      "requirements": ["FR-023", "FR-021", "NFR-001", "NFR-003", "NFR-004", "NFR-005", "NFR-007", "NFR-009"],
+      "spec": "SLICE-020/spec.md",
       "status": "specified_execution_pending"
     }
   ]

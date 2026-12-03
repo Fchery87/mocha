@@ -1,43 +1,33 @@
-# SLICE-017: full transcript navigation, search and source copy
+# SLICE-017: M2 daily-driver multi-file coding and Shipwright workflow qualification
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Requirements: FR-019, FR-018, NFR-001, NFR-008, NFR-009. Prerequisites: [008](../SLICE-008/spec.md), [009](../SLICE-009/spec.md), [011](../SLICE-011/spec.md).
+Status: specified from PRD Revision 6 and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Lane: m2-gate. Requirements: FR-025, FR-026, NFR-001, NFR-003, NFR-005, NFR-006, NFR-008, NFR-009. Prerequisites: [008](../SLICE-008/spec.md), [012](../SLICE-012/spec.md), [013](../SLICE-013/spec.md), [014](../SLICE-014/spec.md), [015](../SLICE-015/spec.md), [016](../SLICE-016/spec.md).
 
 ## User-visible result
 
-Users can inspect long streamed histories, search text, expand tool evidence and copy source text without losing their reading position or being told an unavailable clipboard operation succeeded.
+**M2 Exit (Complete Daily-Driver Workbench):** All four M2 parallel lanes converge and pass end-to-end daily-driver acceptance — multi-file coding refactors, crash/rewind recovery, local/static-bearer MCP, full TUI, and a complete single-lane Shipwright loop (`/sharpen → /spec → /tickets → /build → /verify → /review → /ship → /learn`) — independent of M3 external third-party gates ([ADR-0004](../../adr/0004-loop-first-milestones-and-decoupled-external-gates.md)).
 
 ## Interfaces and behavior
 
-Follow the [current UI reference](../../../DESIGN.md) within PRD scope. Fullscreen owns virtual scrollback; inline retains the same input, evidence, approval and cancellation semantics without the fullscreen rail. Pin a stable source-block/offset anchor when scrolled back; newly arriving output and resize/reflow cannot jump the view to the bottom. End explicitly returns to live output.
-
-Transcript search is literal Unicode text, case-insensitive by default with a case-sensitive toggle; no regular-expression query language. Search redacted original source text, including collapsed and older history, rather than only the compacted model view. Search does not automatically load hidden spill payloads or hidden credential material. Show match count/current position, support next/previous keyboard traversal and cancel back to the prior anchor. Next/previous wraps to the first/last match with a visible wrap notice. No match preserves the prior anchor and reports zero. Cancelling search restores the pre-search anchor; new matches do not steal focus. Search must not load the full log into memory to evade the RSS budget.
-
-Source selection excludes gutters, wrapping artifacts and hidden collapse markers. OSC 52 is best effort. Without positive acknowledgement say copy requested; unavailable support offers a source-text viewer for terminal-native selection. Clipboard failure never yields a copied-success toast. Every group/diff/selection/search control has a keyboard path; mouse is optional. Hostile control/OSC sequences in transcript content are rendered safely rather than executed as terminal controls.
+Execute integrated M2 qualification across all delivered subsystems:
+1. Run `TASK-BUG-001`, `TASK-FEATURE-001`, and `TASK-RECOVERY-001` from [coding-acceptance.json](../../fixtures/coding-acceptance.json) plus a multi-file refactor + test-repair scenario graded outside the agent-writable workspace.
+2. Execute a full end-to-end single-lane **Shipwright** workflow on a disposable repo (discover `AGENTS.md`, cut a ticket, build test-first with evidence gate, verify live, run 3-axis `/review`, confirm `/ship` approval boundary, append `/learn` lesson).
+3. Verify integrated M2 performance budgets (warm startup ≤ 20 ms, keystroke p99 ≤ 8 ms, streaming CPU ≤ 3%, in-process harness overhead ≤ 1 ms, durable `fsync` ≤ 15 ms, shadow-Git checkpoint ≤ 75 ms, 10k resume ≤ 100 ms, calibrated RSS ≤ 24 MB ceiling) with all safety/persistence/MCP/Shipwright code linked.
+4. Complete the maintainer daily-driver readiness checklist (setup, 12 providers/4 APIs, prompt caching, `@`/`!`/`ctrl+g`/`/diff`/`/compact`/`/thinking`, loopback dev server test, `web_fetch`, rewind, stdio/HTTP MCP, and Shipwright loop).
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 017-A01 | Scroll while streaming/resize | Same readable source anchor retained until explicit live-edge navigation. |
-| 017-A02 | Long log/search | Correct match navigation and bounded-memory behavior over the declared resume fixture. |
-| 017-A03 | Unicode/wrapped selection | Copied source matches original content, excludes rendered gutters and preserves grapheme boundaries. |
-| 017-A04 | OSC 52 absent/blocked/unacknowledged | Truthful status and usable manual-selection fallback. |
-| 017-A05 | Keyboard-only and inline | All in-scope decisions/navigation remain reachable without mouse/rail. |
-| 017-A06 | Untrusted escape sequences | Transcript/tool bytes cannot inject terminal OSC commands or forge system UI state. |
-| 017-A07 | Failure/exit | Terminal restored, progress/title cleared and outstanding effects remain honestly recorded. |
+| 017-A01 | Multi-file edit-test-repair & recovery | Independently graded multi-file task and `TASK-RECOVERY-001` (crash before durable result + confirmed rewind with sticky taint) pass in TUI and headless. |
+| 017-A02 | End-to-end Shipwright loop | Full `/workflow` → `/build` (test-first evidence gate) → `/verify` → `/review` → `/ship` (human approval) → `/learn` succeeds cleanly with durable resume mid-loop. |
+| 017-A03 | Daily-driver ergonomics integration | Prompt caching, `@` mentions, `!` shell escape, `ctrl+g` `$EDITOR`, loopback dev-server test, `/diff`, `/compact`, `/thinking`, and approval-gated `web_fetch` all work seamlessly. |
+| 017-A04 | Integrated security & secret hygiene (NFR-006/009) | Combined adversarial suite across tools, `web_fetch`, MCP, rewind, and Shipwright passes with zero credential leaks or authority bypasses. |
+| 017-A05 | Integrated M2 performance & accessibility (NFR-001/008) | All split performance budgets and 80×24/NO_COLOR/reduced-motion/keyboard-only checks pass with raw JSON evidence. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-017`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-017`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo deny check`, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-017/evidence/`.
 
 ## Dependencies and stop conditions
 
-008 plain TUI, 009 mode/dock, 011 checkpoint controls and existing protocol/store/source blocks are required. UI work does not wait on the external ChatGPT account gate. Real PTY/pipe tests complement snapshots; mocked widget state alone does not prove terminal restoration or clipboard behavior. Recheck keypress/stream CPU/RSS budgets with the actual full renderer.
-
-## Scope and decision status
-
-No Focus/Lead/agent views, whole-workspace/cross-session search, regex search, clipboard binary image import or mandatory advanced image rendering.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+All M2 lanes (`008`, `012`, `013`, `014`, `015`, `016`) must pass. M3 external gates (`SLICE-018` SIWC, `SLICE-019` Remote MCP OAuth/CIMD, `SLICE-020` multi-arch signed releases) do NOT block M2 daily-driver readiness.

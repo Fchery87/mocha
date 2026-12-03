@@ -1,43 +1,32 @@
-# SLICE-018: welcome, rail, themes and accessibility qualification
+# SLICE-018: native ChatGPT connection and account lifecycle (SIWC)
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M2. Requirements: FR-019, FR-018, FR-021, NFR-001, NFR-008. Prerequisites: [017](../SLICE-017/spec.md).
+Status: specified from PRD Revision 6 and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M3. Lane: m3-external-a (decoupled from M2 daily driver per ADR-0004). Requirements: FR-008, FR-006, FR-007, FR-020, NFR-002, NFR-003, NFR-007, NFR-009. Prerequisites: [008](../SLICE-008/spec.md), [015](../SLICE-015/spec.md).
 
 ## User-visible result
 
-The full UI is usable at small and large terminal sizes, with truthful connection/trust/progress state, current-session rail navigation, dark/light themes and keyboard operation without color or motion dependencies.
+An eligible user explicitly signs Mocha into ChatGPT via official Sign in with ChatGPT (SIWC) and completes a supported coding-tool turn using that connection. API-key connections remain independently usable and logout/expiry/revocation never corrupt history or leak tokens.
 
 ## Interfaces and behavior
 
-Use Volt dark/light as the only required palette. Honor CLI theme over MOCHA_THEME over user settings/detection; failed detection defaults to dark and an explicit light override remains available. Input readiness never waits for OSC 11 or other terminal probes; optional probing runs asynchronously with a 100 ms timeout, and an explicit theme never changes in response. Honor NO_COLOR without removing status words/glyph meaning. Reduced motion disables shimmer/moving progress while leaving activity visible. ASCII substitutes preserve decisions/status.
+Complete the distinct [official SIWC profile](../../contracts/providers-and-mcp.md#native-chatgpt-sign-in), building on the early feasibility report from [SLICE-008](../SLICE-008/spec.md). `mocha login chatgpt`, `mocha logout chatgpt`, and the provider picker share the one-account-per-auth-method lifecycle. OpenAI BYOK and ChatGPT remain separate connections with zero silent fallback between allowances.
 
-Welcome shows actual selected provider/model, canonical folder and up to three recent workspace sessions. Show trust and connection state separately; reading instructions never implies project config is trusted. First-run setup uses existing provider operations. The wide rail contains current-session tasks, changed files and checkpoints only; no Agents feature is implied. At narrow widths these remain reachable through transcript groups, /diff and /rewind.
-
-Target 80×24 for complete required operation. Below that size, collapse decorative chrome and keep a minimum input/status area; show a resize message when even that cannot fit. Do not silently discard a pending approval. Preserve logical focus/selection on resize. Keep the active mode visible at every size, moving it to the status/footer when composer chrome collapses. Explicit aliases/settings outside the MVP are not accepted then ignored; unsupported options fail or are visibly unavailable.
+Use Mocha's issued registration/client ID, stable opaque host identity, PKCE/state/nonce, granted inference checks, and temporary `127.0.0.1` callback (5-minute timeout or cancellation). Use the public Responses endpoint, account-specific model list, `store:false`, `stream:true`, and full local input history — excluding unsupported BYOK fields (`previous_response_id`, `max_output_tokens`, `temperature`) and hosted tools. Treat only `response.completed` as success. Serialize cross-process credential generations for refresh/logout; distinguish local deletion from confirmed remote revocation.
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 018-A01 | 80×24 and smaller/larger sizes | Required choices/input usable at target size; undersized fallback preserves pending state. |
-| 018-A02 | Dark/light/NO_COLOR/ASCII | Status remains identifiable and readable without color or unsupported glyphs. |
-| 018-A03 | Reduced motion and idle | No hidden required animation cue; idle redraws cease when nothing changes. |
-| 018-A04 | Welcome and recent sessions | Actual connection/trust/default states, no invented account access or resumed inference. |
-| 018-A05 | Rail keyboard/resize | Current-session tasks/diffs/checkpoints reachable at every supported layout width. |
-| 018-A06 | Terminal capability failure | Inline/text fallbacks and truthful doctor reports; no false support/success indicators. |
-| 018-A07 | Integrated performance | Real UI meets calibrated budgets with the in-process engine and selected features counted. |
+| 018-A01 | Real registered eligible inference | Records Mocha registration, selected account/model/profile and successful tool-capable completed response without retaining credentials. |
+| 018-A02 | PKCE/state/nonce or callback failure | Rejects wrong/missing identity evidence, closes listener and retains no plaintext token. |
+| 018-A03 | Timeout/cancel/browserless login | Clear actionable outcome, no stale listener or invented fallback auth flow. |
+| 018-A04 | Forbidden BYOK request fields | Profile fixtures prove excluded fields are not serialized and required `store:false`/`stream:true` settings are set. |
+| 018-A05 | Concurrent refresh/logout & save failure | Serialized protected generations; logout cannot be undone by an old refresher; uncertain rotated-token save stops obsolete token reuse. |
+| 018-A06 | Quota/eligibility/error after partial text | Failure remains failure; no false `Done` or silent BYOK fallback charge. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-018`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-018`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-018/evidence/`.
 
 ## Dependencies and stop conditions
 
-017 navigation/accessibility semantics are required. Snapshot coverage includes dark/light Volt and declared degraded capabilities, not future palette/Focus features. Declare actual terminal/reference metadata for benchmark evidence before accepting it.
-
-## Scope and decision status
-
-No Focus, subagents, extra palettes, arbitrary key remapping, screen-reader-specific mode, visual prototype branch dependency or guaranteed OSC/image support.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+008 SIWC feasibility probe and 015 continuation profile are required. External OpenAI registration/eligibility is a confirmed M3 release gate, never blocking M2 daily-driver readiness.

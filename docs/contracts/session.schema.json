@@ -755,6 +755,50 @@
         "checksum"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "workflow_changed"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_workflow_changed"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
     }
   ],
   "$id": "https://mocha.invalid/contracts/session.schema.json"

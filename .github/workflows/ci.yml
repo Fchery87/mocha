@@ -1,0 +1,55 @@
+name: Mocha Specification & Build Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  spec-and-contracts:
+    name: Docs, Slice Graph, Permissions & Schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install schema validation dependencies
+        run: python3 -m pip install --quiet jsonschema
+
+      - name: Check Markdown links, anchors & requirement coverage
+        run: python3 scripts/check_docs.py --self-test
+
+      - name: Check slice manifest, graph & acceptance coverage
+        run: python3 scripts/check_slices.py --self-test
+
+      - name: Check permission mode matrix & acceptance fixtures
+        run: python3 scripts/check_permission_contract.py --self-test
+
+      - name: Check boundary JSON schemas, fixtures & CRC32C log
+        run: python3 scripts/check_boundary_schemas.py --self-test
+
+      - name: Check model configuration schema & legacy fixture
+        run: python3 scripts/check_model_schema.py
+
+      - name: Check git whitespace hygiene
+        run: git diff --check
+
+  acceptance-corpus:
+    name: Fixed Coding Acceptance Corpus
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify initial candidates fail and reference candidates pass
+        run: python3 scripts/check_acceptance_corpus.py
+
+  # Rust workspace jobs activate in Ticket 01 / SLICE-001 once Cargo.toml and
+  # rust-toolchain.toml are committed (cargo fmt, clippy, test, cargo-deny,
+  # xtask verify slice-001). Never mark planned Rust checks as active here.

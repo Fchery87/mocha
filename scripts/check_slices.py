@@ -7,16 +7,16 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED = {f"SLICE-{n:03d}" for n in range(1, 20)}
-REQUIREMENTS = {f"FR-{n:03d}" for n in range(1, 25)} | {f"NFR-{n:03d}" for n in range(1, 10)}
+EXPECTED = {f"SLICE-{n:03d}" for n in range(1, 21)}
+REQUIREMENTS = {f"FR-{n:03d}" for n in range(1, 27)} | {f"NFR-{n:03d}" for n in range(1, 10)}
 
 
 def validate(manifest, specs):
     errors = []
     rows = manifest.get("slices", [])
     ids = [r.get("id") for r in rows]
-    if manifest.get("schema_version") != 1 or set(ids) != EXPECTED or len(ids) != 19:
-        errors.append("Expected schema 1 and exactly SLICE-001 through SLICE-019")
+    if manifest.get("schema_version") != 1 or set(ids) != EXPECTED or len(ids) != 20:
+        errors.append("Expected schema 1 and exactly SLICE-001 through SLICE-020")
     covered = set()
     visiting, visited = set(), set()
     graph = {r["id"]: r.get("blocked_by", []) for r in rows}
@@ -40,7 +40,12 @@ def validate(manifest, specs):
         identity = row["id"]
         visit(identity)
         number = int(identity.rsplit("-", 1)[1])
-        expected_milestone = "M0" if number == 1 else "M1" if number <= 8 else "M2"
+        expected_milestone = (
+            "M0" if number == 1
+            else "M1" if number <= 7
+            else "M2" if number <= 17
+            else "M3"
+        )
         if row.get("milestone") != expected_milestone:
             errors.append(f"Wrong milestone for {identity}")
         requirements = set(row.get("requirements", []))
@@ -66,10 +71,14 @@ def validate(manifest, specs):
             errors.append(f"Unresolved placeholder in {identity}")
     if covered != REQUIREMENTS:
         errors.append("Missing PRD coverage: " + ", ".join(sorted(REQUIREMENTS - covered)))
-    if "SLICE-016" in graph.get("SLICE-017", []):
-        errors.append("Transcript UI must not wait on the external SIWC account gate")
-    if not {"SLICE-012", "SLICE-014", "SLICE-016", "SLICE-018"} <= set(graph.get("SLICE-019", [])):
-        errors.append("Release lacks required containment/MCP/SIWC/UI dependency gates")
+    if "SLICE-018" in graph.get("SLICE-014", []) or "SLICE-018" in graph.get("SLICE-017", []):
+        errors.append("M2 TUI and daily-driver gate must not wait on M3 external SIWC gate")
+    if "SLICE-019" in graph.get("SLICE-017", []):
+        errors.append("M2 daily-driver gate must not wait on M3 remote MCP OAuth gate")
+    if "SLICE-008" in graph.get("SLICE-004", []):
+        errors.append("Core tools must not wait on full 12-provider catalog (loop-first invariant)")
+    if not {"SLICE-017", "SLICE-018", "SLICE-019"} <= set(graph.get("SLICE-020", [])):
+        errors.append("M3 release lacks required M2/SIWC/MCP-OAuth dependency gates")
     return errors
 
 
@@ -96,7 +105,7 @@ def main():
         assert any("Missing PRD coverage" in e for e in validate(broken, specs))
         print("Self-test passed: missing spec, dependency cycle and absent requirement coverage detected.")
     cases = sum(len(re.findall(r"^\| (\d{3}-A\d{2})", s, re.M)) for s in specs.values())
-    print(f"Slice checks passed: 19 specs, acyclic dependencies, 33 requirements, {cases} acceptance cases. Runtime pending.")
+    print(f"Slice checks passed: {len(EXPECTED)} specs, acyclic dependencies, {len(REQUIREMENTS)} requirements, {cases} acceptance cases. Runtime pending.")
 
 
 if __name__ == "__main__":

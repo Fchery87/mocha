@@ -54,7 +54,9 @@ A compaction handoff preserves goals, decisions, touched files, current guidance
 
 A model switch constructs a compatible view before its first request. Never forward another provider's opaque signatures or reasoning state. Keep those original blocks in history. Explain compaction needed for a smaller model before the authorized continuation incurs inference. Refreshing metadata cannot switch the session or saved default.
 
-Image inputs use `--image <path>` in headless mode and `/attach <path>` in the TUI. Validate file type, size, path policy, and selected model capability. Unsupported image input gives an actionable failure and never silently switches paid models. Terminal image rendering is optional; textual attachment identity remains available.
+Image inputs use `--image <path>` in headless mode, `/attach <path>` in the TUI, and terminal file-drop path detection when dragging a supported image path into the composer (`SLICE-015`). Validate file type, size, path policy, and selected model capability. Unsupported image input gives an actionable failure and never silently switches paid models. Terminal image rendering is optional; textual attachment identity remains available.
+
+Manual compaction (`/compact`, protocol method `compact_context`) uses the same structured handoff pipeline as threshold compaction, preserves original history and taint/permission state, and records `context_compacted`. `/clear` (`clear_session`) starts a fresh conversation view while preserving durable prior session records untouched.
 
 
 ## Snapshot and rewind integrity

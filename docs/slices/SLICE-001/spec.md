@@ -1,6 +1,6 @@
-# SLICE-001: mock walking skeleton and calibration
+# SLICE-001: mock walking skeleton, dep spike, protocol v1 and calibration
 
-Status: specified; implementation and feasibility evidence pending. The maintainer confirmed the handoff on November 14, 2026. No application implementation exists. Owner: maintainer. Milestone: M0. Requirements: FR-001, FR-022, NFR-001, and applicable NFR-003, NFR-004, NFR-008. Dependencies: [PRD](../../02-prd.md), [architecture](../../04-architecture.md), [runtime contract](../../contracts/runtime.md), and [verification plan](../../verification.md).
+Status: specified; implementation and feasibility evidence pending. Reconciled December 3, 2026 with PRD Revision 6, Architecture Revision 8, and [ADR-0007](../../adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md). No application implementation exists. Owner: maintainer. Milestone: M0. Requirements: FR-001, FR-022, NFR-001, NFR-003, NFR-004, NFR-008. Tickets: [M0 Tickets 01–06](../../tickets/README.md). Dependencies: [PRD](../../02-prd.md), [architecture](../../04-architecture.md), [runtime contract](../../contracts/runtime.md), and [verification plan](../../verification.md).
 
 ## User-visible result
 
@@ -10,8 +10,8 @@ The skeleton does not run real commands, edit files, register accounts, or claim
 
 ## Implementation sequence
 
-1. Resolve the selected Rust toolchain and dependency graph in a disposable spike. Check API compatibility, selected licenses/features, rustls, both musl targets, and candidate MSRV. Record failures before adopting the lockfile. Do not create unused future crates as empty implementation claims.
-2. Add core IDs/errors/IR, protocol-v1 request and event types, and their exported schemas. Use the checked [version-1 boundary schemas](../../contracts/boundary-payloads.md) for version negotiation and the four M0 methods. Exported Rust schemas must match the checked fixtures; schema changes require reviewed caller/fixture updates. Reject malformed, duplicate, and out-of-order requests without a panic.
+1. Resolve the selected Rust toolchain and dependency graph in a disposable spike. Check API compatibility, selected licenses/features, explicit `rustls`, pure-Rust Secret Service (`keyring`), `tree-sitter` C compilation under `musl`, both musl targets, and candidate MSRV. Record failures before adopting `rust-toolchain.toml` and `Cargo.lock`. Do not create unused future crates as empty implementation claims.
+2. Add core IDs/errors/IR, protocol-v1 request and event types (covering the full v1 union including live streaming and workflow events/methods while advertising only supported M0 methods), and their exported schemas matching [version-1 boundary schemas](../../contracts/boundary-payloads.md). Reject malformed, duplicate, and out-of-order requests without a panic.
 3. Add the in-process engine and deterministic mock stream with selectable success/failure behavior. Keep request rejection distinct from an accepted turn's failure. Enforce bounded buffers and cancellation.
 4. Add the minimal ratatui/crossterm client, dark/light Volt colors, input, streamed text, failure marker, quit hint, and terminal restoration. Implement inline fallback on fullscreen setup failure.
 5. Add the PTY verifier and performance instrumentation against the real binary. Record the reference terminal/environment and fixed workload hashes. Run calibration before accepting numeric budgets.
@@ -31,7 +31,7 @@ The skeleton does not run real commands, edit files, register accounts, or claim
 | 001-A08: Terminal capability | NO_COLOR, 80×24, resize, unsupported theme error | PTY and component snapshots |
 | 001-A09: Slow client | Bounded buffers, independent cancellation, reserved terminal state, ordered retained events, 30-second continuous delivery-stall interruption | Stalled consumer/blocked pipe with injected clock and real integration case |
 | 001-A10: Dependency boundary | TUI has no engine dependency or calls | cargo metadata plus source rule |
-| 001-A11: Performance | Valid repeated measurements meet applicable budgets | xtask benchmark with raw JSON |
+| 001-A11: Performance | Valid repeated measurements meet M0 calibrated budgets (startup ≤ 20 ms, M0 idle RSS ≤ 12 MB, p99 keystroke ≤ 8 ms, streaming CPU ≤ 3%, split harness/I/O instrumentation ready) | xtask benchmark with raw JSON |
 
 Implement the planned commands `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`, `cargo deny check`, and `cargo xtask verify slice-001`. These are future interfaces, not commands that currently work. The last command drives the protocol/PTY checks and emits an evidence manifest. `cargo xtask bench` emits samples and environment/workload metadata. A check's activation requires a deliberately failing example followed by a real passing run and CI evidence.
 

@@ -1,44 +1,38 @@
-# SLICE-004: complete provider catalog and four API families
+# SLICE-004: minimum containment, harness read ledger, flat tools, system prompt and loop guards
 
-Status: specified from the confirmed PRD and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M1. Requirements: FR-006, FR-007, FR-008, FR-024, NFR-003, NFR-004, NFR-009. Prerequisites: [003](../SLICE-003/spec.md).
+Status: specified from PRD Revision 6 and contracts; implementation and execution evidence pending. Owner: maintainer. Milestone: M1. Lane: core-loop. Requirements: FR-002, FR-003, FR-004, FR-005, FR-011, FR-012, FR-013, FR-020, FR-026, NFR-001, NFR-002, NFR-005, NFR-009. Prerequisites: [002](../SLICE-002/spec.md), [003](../SLICE-003/spec.md).
 
 ## User-visible result
 
-All twelve confirmed providers plus Custom have a guided API-key setup and a supported coding-model path. Users can inspect and explicitly refresh metadata/discovery without a paid inference request or silent model/default change.
+A user authorizes scoped workspace edits and real verification commands in either client. Mocha executes real effects only after minimum Linux containment, harness-owned read-before-write, cancellation, durability, and lifetime guards pass, recording independently observed evidence.
 
 ## Interfaces and behavior
 
-Complete OpenAI Chat Completions, Responses, and native Gemini Interactions alongside Anthropic. Use the exact [provider matrix and adapter profile](../../contracts/providers-and-mcp.md). `mocha models refresh [provider]` performs explicit catalog/discovery refresh. `mocha providers test <provider>/<model>` is a separate inference action with a charge notice and explicit user invocation. `mocha providers import <path>` validates then previews configuration changes before publishing a user-approved transaction.
+Follow [tools and policy](../../contracts/tools-and-policy.md), [tools.schema.json](../../contracts/tools.schema.json), and [ADR-0005](../../adr/0005-harness-owned-read-ledger-and-flat-tool-schemas.md). Before any real command executes, verify independent cancellation/dispatch closure, 30-minute turn deadline, 50 provider-step and 200 tool-call limits, 120-second command timeout, 2-second SIGINT→SIGKILL escalation, descendant control, credential isolation, bounded output/spill (64 MiB capture ceiling, 32 KiB / 500 lines display), and durable intent/result recording.
 
-Bundle a reviewed models.dev snapshot and provenance/license manifest. Keep unknown account access distinct from listed/discovered/model-tested states. Store per-profile discovery generations, preserve user overrides and last-good snapshots, and do not poll in the background. Custom HTTPS uses one explicitly chosen supported family, named credential source and model metadata. HTTP is limited to explicitly authorized loopback development endpoints.
+**Minimum containment & loopback option (FR-012):** Default subprocess profile is workspace-limited writes and `network_profile: "off"` (denying Internet, UDP, and external Unix sockets, closing inherited non-stdio FDs, sanitizing child env). Support an explicitly granted `network_profile: "loopback"` (`127.0.0.1`/`::1`) for local dev-server testing while still denying external Internet egress. Fail closed when required platform capabilities are absent.
 
-For each preset, capture exact endpoint/auth/model/capability/request-profile metadata and bounded fixture responses. Owner documentation and fixture compatibility are different from live account access. Enforce per-model API overrides and unsupported capability errors before inference. Separate OpenAI BYOK and SIWC profiles. Start a minimal SIWC registration/eligible-inference feasibility spike here, but never request credentials or run paid calls automatically. Its evidence is a prerequisite for 016, not a substitute for that slice.
+**Flat built-in tools & harness read ledger (FR-004, ADR-0005):** Implement `read`, `write`, `edit`, `apply_patch`, `grep` (with `case_insensitive`, `glob`, `context_lines`, `files_with_matches`), `glob`, `ls` (with `max_depth`, `include_hidden`, `max_entries`), flat `bash`, `bash_output`, `bash_status`, `bash_kill`, `todo`, and `ask_user`. Enforce read-before-write **internally** in the engine read ledger (no model-supplied `observation_id`). Allow `write` to create absent new files atomically in one call (`O_CREAT | O_EXCL` semantics); refuse unexpected existing files without mutation.
+
+**System-prompt harness (FR-026):** Ship versioned, adapter-aware system prompt templates, concise tool descriptions, and structured tool-error hints (closest-match edit guidance, reread instructions, spill references) in `mocha-engine`. Keep project executable config/MCP disabled until M2 [SLICE-010](../SLICE-010/spec.md). Measure in-process harness overhead (`≤ 1 ms` p95) separately from durable `fsync` persistence overhead (`≤ 15 ms` p95) per [ADR-0007](../../adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md).
 
 ## Acceptance and failure cases
 
 | Case | Trigger | Required observable outcome |
 | --- | --- | --- |
-| 004-A01 | Twelve presets and Custom | Each supports key connection, explicit coding-model selection, text/tool stream fixtures and actionable unsupported states. |
-| 004-A02 | Metadata refresh | No inference charge, background poll, override loss, default change or stale-generation overwrite. |
-| 004-A03 | API-family fidelity | Fragmented UTF-8/events, interleaved calls, reasoning, images where supported and usage preserve required identities. |
-| 004-A04 | Transient failures | At most three bounded pre-output attempts; no automatic retry after semantic output or uncertain effects. |
-| 004-A05 | Missing limits/unsupported capability | Interactive input or headless exit 2; no guessed limits or paid-model fallback. |
-| 004-A06 | Custom/import endpoint security | Unsafe URL/auth fields rejected, API overrides retained and credential rebinding requires explicit approval. |
-| 004-A07 | Provider-specific access notices | Z.ai standard API is distinct from Coding Plan; unverified policy cannot be presented as Mocha approval. |
-| 004-A08 | SIWC feasibility | Record registration/eligibility/inference findings or a visible blocked gate, without dropping required M2 scope. |
+| 004-A01 | No enforcement/no dispatch | Unavailable filesystem/network/lifetime containment fails closed before any child starts; `loopback` permits `127.0.0.1` only while blocking external hosts. |
+| 004-A02 | Harness read-before-write & 1-step create | Partial/stale/ambiguous edits, symlink/hard-link mutations, and unexpected existing files never overwrite data; creating a brand-new absent file succeeds in 1 `write` call. |
+| 004-A03 | Multi-file patch failure | Second-file failure reports exact changed/failed/pending paths; no false overall success or blind rollback. |
+| 004-A04 | Crash before/after effect | Durable intent precedes effect; missing durable result becomes `outcome unknown` and never auto-repeats. |
+| 004-A05 | Cancellation & process escape | Dispatch closes promptly, all controlled descendants stop, no overlapping mutation resumes early. |
+| 004-A06 | Output/storage exhaustion | Bounded display and redacted spill; ENOSPC/EIO stops unsafe continuation without silently pruning evidence. |
+| 004-A07 | Approval/headless denial & flat schemas | Exact grants work; missing approval exits 3; flat tool schemas validate across Anthropic Messages and OpenAI Responses; system-prompt assembly fixtures pass. |
+| 004-A08 | Split tool overhead & evidence | Real command exit/output/hash recorded; in-process harness overhead (≤ 1 ms) and durable `fsync` overhead (≤ 15 ms) measured separately in raw JSON. |
 
 ## Verification and evidence
 
-The planned acceptance entry point is `cargo xtask verify slice-004`. It must exercise the cases above through the highest applicable client/protocol boundary and retain independently observed effects. It is not implemented yet. Supporting checks are `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and the documentation/contract checks in [the verification plan](../../verification.md). Targeted tests run during development; required full checks run before acceptance.
-
-Retain sanitized command output, fixture hashes, build revision, selected features, environment/tool versions, case results, and failures in this slice's future evidence directory. The [common completion contract](../README.md#completion-contract) defines acceptance and handoff. A provider or agent assertion is not proof of a passed case.
+The planned acceptance entry point is `cargo xtask verify slice-004`. Supporting checks: `cargo test --workspace`, `cargo clippy --workspace --all-targets -- -D warnings`, and [verification plan](../../verification.md). Retain evidence in `docs/slices/SLICE-004/evidence/`.
 
 ## Dependencies and stop conditions
 
-003 configuration/credential protection is required. Real tool-call behavior is qualified with 005 and at the M1 gate in 008. A provider is not marked supported on parser fixtures alone. Failure to establish a required preset/model path blocks M1 acceptance. SIWC uses official registration and the separate request profile.
-
-## Scope and decision status
-
-No credential pools, automatic provider/model fallback, Coding Plan preset, Claude-plan login or hosted provider tools. Native Gemini uses Interactions; a second generateContent adapter is not an MVP requirement.
-
-No new product choice is delegated to an implementer by this spec. Requirements and selected engineering behavior are defined here and in the [PRD](../../02-prd.md) and normative contracts. Unproved integration assumptions above are execution gates. A failed gate stops the dependent claim for repair or an explicit scope revision; it cannot silently remove a confirmed requirement.
+002 persistence and 003 Anthropic + OpenAI Responses adapters are required. Full 12-provider catalog (`SLICE-008`), M2 modes (`SLICE-009`), checkpoints (`SLICE-011`), and `web_fetch` (`SLICE-010`) are NOT prerequisites here.

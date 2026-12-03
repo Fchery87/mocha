@@ -2,9 +2,9 @@
 
 | Field | Value |
 | --- | --- |
-| Status | CONFIRMED: maintainer approved the shared build specification on November 14, 2026 |
-| Revision | 5, November 14, 2026, incorporating the final 19-slice review and confirmed remote MCP OAuth scope |
-| Scope | Milestones M0–M2 on Linux, with the integration gates stated below |
+| Status | CONFIRMED: maintainer approved the Rev 6 loop-first, daily-driver & built-in Shipwright baseline on December 3, 2026 |
+| Revision | 6, December 3, 2026, incorporating loop-first M0–M3 milestones, harness-owned tool schemas, split NFR-001 budgets, daily developer ergonomics (FR-026), and built-in single-lane Shipwright workflow (FR-025) |
+| Scope | Milestones M0–M2 (daily driver) and M3 (external third-party gates & public Linux releases) |
 | Evidence cutoff | November 14, 2026. Mutable sources are identified in the research report. |
 | Research | [Market and build-readiness findings](research/2026-11-14-mocha-market-and-build-readiness.md), [source inventory](research/2026-11-14-mocha-research-sources.json), [dependency evidence](research/2026-11-14-mocha-dependency-evidence.json) |
 | Supporting documents | [Architecture](04-architecture.md), [UI design](../DESIGN.md), [feature roadmap](FEATURES.md), [historical blueprint](research/2026-11-10-mocha-engineering-blueprint.md) |
@@ -17,7 +17,7 @@ The former DEC, FCT, and CHG references depended on discovery records absent fro
 
 Mocha Code is a Rust coding agent with a terminal UI and a headless interface, distributed as a static Linux executable. Clients use a versioned engine protocol with an in-process transport for the MVP. A future daemon or editor adapter is separate work.
 
-The product hypothesis is that verified coding outcomes, predictable automation, recoverable work, and measured local overhead can make Mocha useful as the maintainer's daily coding tool. Rust, provider choice, MCP, and native distribution already exist among competitors. They are product characteristics, not demonstrated competitive advantages. See the [competitive research](research/2026-11-14-mocha-market-and-build-readiness.md#3-competitive-landscape).
+The product hypothesis is that a **built-in Shipwright engineering workflow** (`context → sharpen → spec → tickets → build/test-first → verify → review → ship → learn`), combined with verified coding outcomes, predictable automation, recoverable work, and measured local overhead, can make Mocha a superior daily coding workbench. Rust, provider choice, MCP, and native distribution already exist among competitors. They are product characteristics, not demonstrated competitive advantages. See the [competitive research](research/2026-11-14-mocha-market-and-build-readiness.md#3-competitive-landscape).
 
 The implementation follows the existing clean-room constraint: no code is copied from Pi, Jcode, Codex, Grok Build, or leaked Claude Code source. Public specifications and documentation inform independently written implementations. Compatibility with an existing configuration format requires explicit fixtures and a supported schema.
 
@@ -32,24 +32,27 @@ The project remains free and intended for MIT distribution. Public availability 
 
 ## 3. Scope
 
-### 3.1 MVP boundary
+### 3.1 Milestone boundary (M0–M3)
+
+Per [ADR-0004](adr/0004-loop-first-milestones-and-decoupled-external-gates.md), delivery uses four milestones so a dogfoodable coding loop lands early, M2 fans out into parallel Shipwright lanes, and external third-party gates never block daily-driver readiness:
 
 | Milestone | Delivers | Exit |
 | --- | --- | --- |
-| M0: skeleton and instruments | Workspace, in-process protocol, explicit mock provider, minimal welcome, streamed reply, performance harness, and initial CI checks | FR-001 and FR-022 pass. The NFR-001 measurement protocol is accepted and applicable budget checks run in CI. |
-| M1: the agent first | Real agent loop, `mocha run`, minimum containment and authorization, core tools, read ledger, evidence, durable sessions, instructions, compaction, output spill, all four wire formats, the 12-provider catalog plus Custom, and plain TUI | The maintainer completes an edit-test-repair task in both interfaces. Every built-in provider has usable API-key setup and a supported coding-model path. Required combinations pass FR-007. |
-| M2: safe daily driver | Full permission modes, project trust UI, checkpoints, injection defenses, MCP tools, full TUI, required native ChatGPT sign-in, and release pipeline | All P0 requirements, including FR-008, pass. The maintainer reports daily-driver readiness. |
+| **M0: skeleton and instruments** | Workspace, dependency/static-musl spike, protocol v1 (including live streaming & workflow events), explicit mock provider, minimal welcome, streamed reply, calibrated harness/I/O performance harness, and active CI checks | FR-001 and FR-022 pass. The NFR-001 measurement protocol is calibrated and applicable budget checks run in CI. |
+| **M1: loop-first coding agent** | Real agent loop, `mocha run`, durable sessions, **two primary API families** (Anthropic Messages and OpenAI Responses) with prompt caching, minimum containment (plus optional loopback-only dev-server profile), harness-owned read ledger & flat core tools, source evidence, system-prompt harness, live streaming, scoped instructions, compaction + manual `/compact`/`/clear`, `@` mentions, `!` shell escape, basic doctor, and plain TUI | The maintainer completes an independently verified edit-test-repair task in both interfaces using real models. Mocha is usable to develop Mocha. |
+| **M2: full daily driver + built-in Shipwright** | Complete 12-provider API-key catalog + Custom and all four API families (adding Chat Completions & Gemini Interactions), models.dev snapshot & explicit refresh, thinking-level control, image attachments & file-drop detection, full permission modes + persistent per-workspace rules, project trust UI + approval-gated `web_fetch`, checkpoints/rewind, complete Linux containment & injection qualification, local/static-bearer MCP tools, full TUI (`ctrl+g` `$EDITOR`, `/diff`, search, source copy, rail, themes), and **native single-lane Shipwright workflow (FR-025)** | All M0–M2 P0 requirements pass across parallel lanes. The maintainer reports daily-driver readiness on multi-file coding and Shipwright tasks. |
+| **M3: external gates and public distribution** | Native ChatGPT sign-in (SIWC, FR-008), remote MCP browser OAuth/CIMD (FR-016 OAuth profile), verified static Linux `x86_64` and `aarch64` signed releases, provenance, clean `cargo install mocha-code --locked`, and complete doctor | FR-008, FR-016 OAuth, and FR-023 pass with native target evidence. Publication is maintainer-authorized. |
 
-All four API families are required by the end of M1: Anthropic Messages, OpenAI Chat Completions, OpenAI Responses, and native Gemini. This moves Responses and Gemini earlier than the original sequence so the confirmed provider catalog is complete before richer M2 interface work. API-key support for all 12 providers is an M1 gate; native ChatGPT subscription sign-in remains separate M2 work.
+Anthropic Messages and OpenAI Responses land in M1 so the maintainer gets a real, high-reliability coding loop before expanding to the remaining ten providers and two wire families (OpenAI Chat Completions and native Gemini Interactions) in M2 `SLICE-008`.
 
-Native Sign in with ChatGPT is a confirmed P0 M2 capability using the official open-source integration. Mocha's registration, eligible-account access, refresh/revocation, and successful inference must be verified early. Failed integration blocks this release gate unless the maintainer explicitly changes scope. One saved account per provider/auth method is supported; replacement and logout are explicit.
+Native Sign in with ChatGPT (FR-008) and remote MCP browser OAuth/CIMD remain confirmed P0 requirements for **M3 public release**, decoupled from M2 daily-driver readiness so third-party registration/eligibility timelines cannot stall core tool delivery. One saved account per provider/auth method is supported; replacement and logout are explicit.
 
-Order: establish a reliable loop before richer M2 interface work. Minimum workspace enforcement, credential isolation, absolute denies, and subprocess containment precede M1's first real tools. Full modes, trust UI, and rewind follow in M2.
+Order: establish a reliable loop before richer M2 interface work. Minimum workspace enforcement, credential isolation, absolute denies, and subprocess containment precede M1's first real tools. Full modes, trust UI, rewind, full TUI, and built-in Shipwright follow in parallel M2 lanes.
 
-### 3.2 Non-goals for the MVP
+### 3.2 Non-goals for M0–M3
 
-- Background daemon, multiple attached clients, subagents, worktrees, editor integration through ACP, and an SDK.
-- Hooks, packaged skills, user-defined commands, and custom agents. Built-in commands and instruction-file support remain in scope.
+- Background daemon, multiple attached clients, subagents, multi-branch worktree orchestration (`run-lanes`), editor integration through ACP, and an SDK. (Single-lane built-in Shipwright IS in M2 scope via FR-025.)
+- Hooks, packaged skills, user-defined custom slash commands (`.mocha/commands/*.md`), and custom agents. Built-in commands, built-in Shipwright commands, and instruction-file support remain in scope.
 - MCP resources, prompts, and sampling. The client advertises only its supported tool-oriented capabilities.
 - Focus mode and the historical Pour, Ledger, and Focus prototype variants.
 - Claude subscription sign-in and a Z.ai Coding Plan preset.
@@ -57,7 +60,7 @@ Order: establish a reliable loop before richer M2 interface work. Minimum worksp
 - Paid evaluation suites or paid provider calls in CI. Real-model use by the maintainer is separate from automated CI.
 - Telemetry, analytics, or automatic crash reporting.
 - Local-model-specific features as a release promise. Endpoints using supported APIs can be configured subject to FR-007.
-- Staged pruning of stale tool results, fallback chains, credential pools, and cross-session search. Basic compaction and output spill remain M1.
+- Staged pruning of stale tool results, fallback chains, credential pools, cross-session search, and binary Wayland/X11 clipboard image paste. Basic compaction, output spill, `/attach <path>`, and terminal file-drop path detection remain in scope.
 
 ACP's stable wire protocol is v1 and v2 is draft in the researched sources. Neither is an MVP dependency. The internal protocol is not automatically ACP-compatible. [ACP status](https://github.com/agentclientprotocol/agent-client-protocol/).
 
@@ -118,19 +121,20 @@ The engine records explicit turn states and transitions, including streaming, pe
 - Numeric exit codes, signal behavior, and final-event ordering are specified and tested before the headless slice is accepted. The codes distinguish success, task failure, interruption, budget exhaustion, configuration/input failure, provider failure, and required approval.
 - Resuming or replaying a transcript does not execute recorded commands. FR-010 governs uncertain operations.
 
-### FR-004: Core tools with read-before-write
+### FR-004: Core tools with harness-owned read-before-write
 
-**P0 · M1**
+**P0 · M1 (`web_fetch` in M2)**
 
-Built-ins: `read`, `write`, `edit`, multi-file `apply_patch`, `grep`, `glob`, `ls`, `bash` with timeout/background/output/kill controls, `todo`, and interactive `ask_user`. Each declares capabilities, concurrency, output budget, and evidence behavior.
+Built-ins use flat, provider-compatible JSON schemas ([ADR-0005](adr/0005-harness-owned-read-ledger-and-flat-tool-schemas.md)): `read`, `write`, `edit`, multi-file `apply_patch`, `grep` (supporting `case_insensitive`, `glob`, `context_lines`, `files_with_matches`), `glob`, `ls` (supporting `max_depth`, `include_hidden`, `max_entries`), `bash` (plus flat `bash_output`, `bash_status`, `bash_kill` — no top-level `oneOf`), `todo`, interactive `ask_user`, and M2 approval-gated read-only `web_fetch`. Each declares capabilities, concurrency, output budget, and evidence behavior.
 
-- Existing-file replacement requires a current read observation. Creating a new file requires an observed-absent target and refuses an unexpected intervening file.
-- Whole-file overwrite requires a complete read. Targeted edits require observed replaced/context spans. The tools contract defines path/link and patch behavior.
-- `write`, `edit`, and every affected `apply_patch` path share stale-observation checks. A stale file produces a reread instruction rather than an overwrite.
+- Existing-file replacement and targeted edits require a current observation in the **engine's internal read ledger** — models do not echo opaque `observation_id` tokens in tool arguments.
+- Creating a brand-new file via `write` works in **one call** using atomic absent-target creation (`O_CREAT | O_EXCL` or verified absent-before-publish) without requiring a prior failing `read`. If the target already exists unexpectedly, `write` refuses without mutation and instructs a reread.
+- Whole-file overwrite of an existing file requires a complete read in the ledger. Targeted edits require observed replaced/context spans. The tools contract defines path/link, redaction-gap, and patch behavior.
+- `write`, `edit`, and every affected `apply_patch` path share stale-observation checks against canonical path, file identity, and content hash. A stale file produces a reread instruction rather than an overwrite.
 - Exact replacement fails without mutation when text is absent or ambiguous, with the closest match and a whitespace hint. `replace_all` is explicit.
 - Built-in file replacements are atomic per file. Durable acknowledgement follows NFR-002. This does not make arbitrary shell commands atomic or a multi-file patch a filesystem transaction.
 - A multi-file patch reports the actual changed paths and failure outcome. It cannot report complete success after partial application. Validate and stage all files first, publish atomically per file, and report changed/pending paths on partial failure without blind rollback.
-- `grep` and `glob` respect `.gitignore`. Unsupported encodings, binary edits, file modes, and links have documented outcomes.
+- `grep` and `glob` respect `.gitignore`. Unsupported encodings, binary edits, file modes, and links have documented outcomes. Live stdout/stderr from `bash` streams over protocol v1 (`tool_output_delta`).
 
 ### FR-005: Evidence captured at the source
 
@@ -144,11 +148,11 @@ Built-ins: `read`, `write`, `edit`, multi-file `apply_patch`, `grep`, `glob`, `l
 
 ### FR-006: Provider catalog, connections, and model configuration
 
-**P0 · M1**
+**P0 · M1 (Anthropic + OpenAI Responses + Custom), M2 (full 12-provider catalog)**
 
 Mocha includes a curated provider catalog so a new user can choose a supported provider, connect an API key, and select a coding model without hand-editing configuration. The existing model configuration remains available for custom providers and overrides. The catalog serves Mocha users generally; it is not limited to the maintainer's legacy provider file.
 
-The confirmed M1 catalog contains OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Z.ai standard API, xAI, Mistral, Groq, Together AI, Fireworks AI, and Cerebras, plus a Custom provider option. TheClawBay and private compatible endpoints use custom configuration or import. This is a curated product scope, not a market-share ranking.
+M1 ships guided setup for **Anthropic** (Messages), **OpenAI** (Responses), and **Custom** endpoints so the real coding loop launches without delay. M2 (`SLICE-008`) completes the full 12-provider catalog: OpenAI, Anthropic, Google Gemini, OpenRouter, DeepSeek, Z.ai standard API, xAI, Mistral, Groq, Together AI, Fireworks AI, and Cerebras, plus Custom. TheClawBay and private compatible endpoints use custom configuration or import. This is a curated product scope, not a market-share ranking.
 
 Providers using an implemented API family are configured in `~/.mocha/models.json`. Adding an unsupported wire protocol requires an adapter, not just a base URL. The provider contract names adapter profiles and their required compatibility gates.
 
@@ -172,11 +176,11 @@ Providers using an implemented API family are configured in `~/.mocha/models.jso
 
 ### FR-007: Wire formats and presets
 
-**P0 · M1**
+**P0 · M1 (Anthropic Messages & OpenAI Responses), M2 (Chat Completions & native Gemini Interactions)**
 
-M1 implements Anthropic Messages, OpenAI Chat Completions, OpenAI Responses, and a named native Gemini API surface. The release matrix identifies exact supported models, API families, authentication, images, tools, schema subsets, reasoning state, usage, and cache behavior.
+M1 implements **Anthropic Messages** and **OpenAI Responses** (including explicit prompt-cache breakpoint placement per FR-026). M2 (`SLICE-008`) completes **OpenAI Chat Completions** and **native Gemini Interactions** alongside the full 12-provider preset catalog. The release matrix identifies exact supported models, API families, authentication, images, tools, schema subsets, reasoning state, thinking-level mapping, usage, and cache behavior.
 
-- All four adapters are complete by M1 acceptance. Current OpenAI tool-calling documentation requires Responses for GPT-6 Astra and GPT-6.1 Sol. Do not advertise those combinations through a Chat-only adapter. [Official guide](https://developers.openai.com/api/docs/guides/function-calling).
+- Anthropic Messages and OpenAI Responses are complete by M1 acceptance; all four adapters and twelve presets are complete by M2 acceptance. Current OpenAI tool-calling documentation requires Responses for GPT-6 Astra and GPT-6.1 Sol. Do not advertise those combinations through a Chat-only adapter. [Official guide](https://developers.openai.com/api/docs/guides/function-calling).
 - An adapter preserves ordered content, call/result identities, and required opaque continuation state, including provider-specific reasoning items or signatures. Fixtures prove round-trip fidelity within the supported API. Arbitrary cross-provider lossless conversion is not promised.
 - Provider/model changes identify incompatible state and apply a documented continuation strategy. No foreign reasoning signatures are fabricated.
 - Fixtures exercise fragmented UTF-8/JSON/SSE, interleaved calls, incomplete output, refusals, errors, cancellation, and disconnects. Partial arguments never trigger execution.
@@ -186,7 +190,7 @@ M1 implements Anthropic Messages, OpenAI Chat Completions, OpenAI Responses, and
 
 ### FR-008: Sign in with ChatGPT
 
-**P0 · M2**
+**P0 · M3**
 
 OpenAI's Sign in with ChatGPT documentation describes client registration and eligible ChatGPT plan usage for open-source applications. This supplies a documented third-party path. It does not establish that Mocha has completed registration or that every account/model is eligible. The retrieved documentation has no independently verified publication date. [Official quickstart](https://developers.openai.com/siwc/quickstart).
 
@@ -236,9 +240,9 @@ Modes are `auto` by default, `approve`, `plan`, and explicitly selected `unatten
 
 ### FR-012: Linux sandbox
 
-**P0 · M1 minimum containment; M2 complete coverage**
+**P0 · M1 minimum containment (+ loopback-only option); M2 complete coverage**
 
-Commands and local MCP subprocesses use the selected OS containment profile. The PRD baseline remains workspace-limited writes and network off unless explicitly allowed. Provider requests and verified login flows have separately documented host-side network/credential boundaries.
+Commands and local MCP subprocesses use the selected OS containment profile. The PRD baseline remains workspace-limited writes and **network off** by default, plus an explicit user-grantable **loopback-only** profile (`127.0.0.1` / `::1`) so daily development workflows can test local dev servers without opening external Internet egress, and an explicit scoped network-on grant for package managers or remote git operations. Provider requests, approval-gated `web_fetch`, and verified login flows have separately documented host-side network/credential boundaries.
 
 - Required platform capabilities are probed. If a requested profile cannot be enforced, execution fails closed and doctor explains the missing capability. No silent weaker profile or unsandboxed retry occurs.
 - Publish a coverage matrix for built-in file tools, shell descendants/background jobs, local MCP, remote MCP, provider HTTP, and login callbacks. Separate authorization, OS containment, network access, and credential exposure.
@@ -280,10 +284,10 @@ Commands and local MCP subprocesses use the selected OS containment profile. The
 
 ### FR-016: MCP client
 
-**P0 · M2**
+**P0 · M2 (stdio + static-bearer Streamable HTTP), M3 (remote browser OAuth/CIMD)**
 
 - Support tools over configured stdio and Streamable HTTP transports. Project servers require trust. Tool schemas are deferred until needed.
-- Remote MCP supports user-scoped static bearer/environment credentials and explicit browser OAuth with discovery, PKCE, resource/issuer binding, protected refresh/logout and supported client registration. OAuth consent never grants tool authority. Headless/Unattended stop when fresh consent is required. The provider/MCP contract specifies exact behavior and public metadata publication gates.
+- M2 delivers local stdio servers and remote Streamable HTTP with user-scoped static bearer/environment credentials. M3 (`SLICE-019`) adds explicit browser OAuth with discovery, PKCE, resource/issuer binding, protected refresh/logout, and supported client registration (pre-registration, CIMD via GitHub Pages, DCR fallback). OAuth consent never grants tool authority. Headless/Unattended stop when fresh consent is required. The provider/MCP contract specifies exact behavior and public metadata publication gates.
 - Publish the supported revision/capability profile and prove it with the selected SDK. The researched current revision is `2026-07-28`, whose request/lifecycle rules differ from handshake-based `2025-11-25` and earlier. Advertised legacy support requires separate fixtures. [Versioning](https://modelcontextprotocol.io/specification/versioning), [dated changes](https://modelcontextprotocol.io/specification/2026-07-28/changelog).
 - Discovery handles pagination, schema limits, stable server/tool identity, cache freshness/scope, changed lists, and changed credentials. Unsupported input-required/capability cases return an explicit outcome rather than hanging or falsely advertising support.
 - Server/tool hints are advisory. Unknown effects require approval under independent policy. Grants and credentials are scoped to the intended server/resource.
@@ -348,7 +352,7 @@ Reports version and available signature-verification evidence, terminal capabili
 
 ### FR-023: Release and install
 
-**P0 · M2**
+**P0 · M3**
 
 - Release artifacts are static Linux x86_64 and arm64 binaries with SHA-256 checksums and minisign signatures. Builds verify target/linkage claims rather than assuming Rust/TLS choices make them static.
 - `cargo install mocha-code --locked` installs the `mocha` command from the published crate. Package-name availability and clean-machine installation are verified before publication.
@@ -358,9 +362,33 @@ Reports version and available signature-verification evidence, terminal capabili
 
 ### FR-024: Provider access notices
 
-**P1 · M1**
+**P1 · M2**
 
 No Z.ai Coding Plan preset is shipped. A provider-specific notice needs a dated authoritative source for the intended endpoint/client and is reviewed before release. It cannot claim that Mocha is supported without evidence, or that displaying a notice establishes access permission. Preset access and compatibility verification remain release gates in the provider contract.
+
+### FR-025: Built-in Shipwright engineering workflow
+
+**P0 · M2**
+
+Mocha integrates the single-lane **Shipwright** engineering loop natively into the engine, protocol v1, session storage, and TUI ([shipwright-workflow.md](contracts/shipwright-workflow.md), [ADR-0006](adr/0006-native-single-lane-shipwright-workflow.md)). Users may also work outside any workflow stage (`stage: none`).
+
+- First-class built-in slash commands drive the loop: `/workflow` (router/status), `/context`, `/sharpen`, `/spec`, `/tickets`, `/build [ticket]`, `/verify`, `/review`, `/ship`, `/learn`, `/retro`, plus side doors `/debug`, `/vet`, `/decide`, `/handoff`.
+- Mocha discovers project `AGENTS.md` (and `## Shipwright settings` paths for specs, tickets, ADRs, glossary, handoffs, and retros) read-only without elevating project trust or executing repository scripts.
+- Active `workflow_stage` and bound ticket metadata cross protocol v1 (`set_workflow_stage` / `workflow_changed`), persist durably across resume without auto-executing work, and appear persistently in the top bar/composer and wide rail.
+- Read-only stages (`/sharpen`, `/review`, `/vet`) pair with `plan` mode by default; `/build` enforces evidence-backed done gates (refusing to mark a ticket done while unverified mutations exist or required checks failed); `/ship` requires explicit human confirmation before irreversible git/remote operations even in `auto` mode; `/learn` proposes deduplicated, dated lessons for `AGENTS.md`.
+- Headless mode supports `--workflow <stage>` and `--ticket <id-or-path>`, returning `input_required` (exit 2) or `approval_required` (exit 3) when interactive decisions are unavailable. Multi-branch parallel `run-lanes` with git worktrees stays post-M3.
+
+### FR-026: System harness, prompt caching, and daily developer ergonomics
+
+**P0 · M1 core; M2 complete**
+
+Mocha defines the practical harness and interactive developer ergonomics required for smooth daily project builds:
+
+- **System-prompt harness & error feedback (M1):** Versioned, adapter-aware system prompt templates, concise tool descriptions, and structured tool-error recovery hints (e.g., closest-match edit hints, reread prompts, truncation refs) are part of `mocha-engine` and tested via deterministic prompt-assembly fixtures.
+- **Prompt caching (M1):** Anthropic Messages places explicit `cache_control` breakpoints across static system constraints, tool schemas, and stable conversation prefixes; OpenAI Responses maintains prefix stability and reports cached vs. uncached tokens accurately so multi-turn sessions avoid redundant cost and latency.
+- **Live streaming visibility (M1):** Protocol v1 streams `tool_output_delta`, `thinking_delta`, `usage_updated`, `compaction_status`, `checkpoint_created`, and `todo_updated` so long test suites, thinking models, and context meters update truthfully in real time.
+- **Slash commands & composer ergonomics (M1/M2):** Built-in `@` fuzzy file/folder mention completion (backed by `ignore`), `!` local shell passthrough (`!git status`, `!cargo test` executed directly by the user under explicit user intent), manual `/compact`, `/clear`, `/cost`, `/diff`, and `/thinking <off|low|medium|high>` (M1 core; `ctrl+g` `$EDITOR`, `/diff` viewer, terminal file-drop path detection, and persistent per-workspace command/loopback rules in M2).
+- **Approval-gated `web_fetch` (M2):** Host-executed, read-only URL fetch (with SSRF/private-IP blocks, byte caps, and taint marking) so developers can paste documentation or issue URLs directly into a session without enabling broad subprocess networking.
 
 ## 6. Non-functional requirements
 
@@ -368,14 +396,18 @@ No Z.ai Coding Plan preset is shipped. A provider-specific notice needs a dated 
 
 **P0 · M0 onward**
 
-| Metric | MVP target |
+Per [ADR-0007](adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md), every safety, `fsync`, and checkpoint cost is measured and stored honestly, with in-process harness latency tracked separately from OS disk sync and shadow-Git I/O:
+
+| Metric | Target |
 | --- | ---: |
-| Start to input ready | ≤ 20 ms |
-| Idle RSS, client including in-process engine | ≤ 12 MB |
+| Start to input ready (warm p95) | ≤ 20 ms |
+| Idle RSS — M0 mock skeleton (M1/M2 full process calibrated empirically, hard ceiling ≤ 24 MB) | ≤ 12 MB |
 | Keystroke to paint, p99 | ≤ 8 ms |
-| Streaming render CPU, one specified mock workload | ≤ 3% of one core |
-| Per-tool harness overhead, excluding actual tool work | ≤ 1 ms |
-| Resume a specified 10k-entry log | ≤ 100 ms |
+| Streaming render CPU, specified 200 chunk/s mock workload | ≤ 3% of one core |
+| In-process per-tool harness overhead (p95, excluding OS fsync, git spawn & tool work) | ≤ 1 ms |
+| Durable mutation persistence overhead (p95, intent + result + file/dir fsync, calibrated M1) | ≤ 15 ms |
+| Covered shadow-Git checkpoint creation (p95 on 1k-file ref repo, calibrated M2) | ≤ 75 ms |
+| Resume a specified 10k-entry log (p95) | ≤ 100 ms |
 | Stripped binary size | ≤ 25 MB |
 
 These remain proposed product budgets, not measured achievements or industry standards. The verification plan fixes workload, accounting, sampling, and noise rules. M0 must calibrate the named candidate reference environment and demonstrate repeatability before budget acceptance.
@@ -467,43 +499,45 @@ These interview choices were confirmed by the maintainer. A subsequent [semantic
 
 | Decision | Confirmed choice | Contract and remaining proof |
 | --- | --- | --- |
-| D-01 | Twelve built-in providers plus Custom; all four API families in M1 | [Providers](contracts/providers-and-mcp.md). Per-profile fixtures and usable coding-model paths must pass. |
+| D-01 | Loop-first M1 (Anthropic Messages + OpenAI Responses + Custom); complete 12-provider catalog + 4 API families in M2 | [Providers](contracts/providers-and-mcp.md), [ADR-0004](adr/0004-loop-first-milestones-and-decoupled-external-gates.md). Per-profile fixtures and usable coding-model paths must pass. |
 | D-02 | Explicit model choice, optional new-session default, authorized switching, no implicit paid fallback | Provider setup and model-switch tests |
 | D-03 | Reviewed models.dev metadata, explicit refresh, last-good preservation and user overrides | Snapshot provenance/license and discovery fixtures |
-| D-04 | Native ChatGPT sign-in required in M2; one saved connection per provider/auth method | Early registration, eligible inference, refresh/revocation proof |
+| D-04 | Native ChatGPT sign-in required in M3 (decoupled from M2 daily driver); one saved connection per provider/auth method | Early registration, eligible inference, refresh/revocation proof |
 | D-05 | Private plaintext history/checkpoints; sensitive/ignored exclusions; explicit approval for uncovered edits | [Storage](contracts/storage-and-context.md). Coverage, secret-boundary and restore tests |
 | D-06 | Retain sessions and referenced recovery/evidence until explicit previewed deletion | Storage-pressure and cleanup tests |
-| D-07 | Stage/validate multi-file patches first, atomic per-file publication, honest partial results | [Tools](contracts/tools-and-policy.md). Second-file failure and external-change tests |
-| D-08 | Network off for subprocesses; fail closed; minimum enforcement before M1 real tools; hard denies in every mode | Real OS containment, inheritance and credential tests |
+| D-07 | Harness-owned read ledger (no model-supplied `observation_id`), 1-step atomic new-file creation, flat tool schemas, staged multi-file patches | [Tools](contracts/tools-and-policy.md), [ADR-0005](adr/0005-harness-owned-read-ledger-and-flat-tool-schemas.md). Second-file failure and external-change tests |
+| D-08 | Network off for subprocesses by default, optional explicit loopback-only dev-server profile, fail closed, minimum enforcement before M1 tools | Real OS containment, loopback, inheritance and credential tests |
 | D-09 | Noninteractive missing approval/input stops distinctly; unknown effects never blindly replay | [Runtime](contracts/runtime.md) and crash/replay tests |
 | D-10 | State-aware Esc/Ctrl+C, two-second child grace, durable boundaries, 250 ms/4 KiB text batching, one writer | PTY, persistence and writer-lock tests |
-| D-11 | Retain performance budgets; calibrate repeatability and include persistence/checkpoint/safety costs | [Verification](verification.md). A miss stops for optimization or explicit budget revision. |
+| D-11 | Split NFR-001 budgets: in-process harness (≤ 1 ms) separate from calibrated OS fsync and shadow-Git checkpoint I/O; calibrated RSS | [Verification](verification.md), [ADR-0007](adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md). |
 | D-12 | auto/approve/plan/unattended mode matrix, scoped reflection, no unattended approval waits | Policy decision fixtures and actual all-mode enforcement tests |
 | D-13 | No cumulative token cap; usage remains informational | Usage reporting and model context/output-limit tests |
 | D-14 | Independent cancellation; 30-second continuously blocked delivery interrupts | Full-channel, blocked-pipe, persistence and PTY/clock cases |
-| D-15 | Cross-process shared-state ownership/revision checks; minimum guards before real commands | Config/auth race tests and SLICE-005 prerequisite failure-path evidence |
+| D-15 | Cross-process shared-state ownership/revision checks; minimum guards before real commands | Config/auth race tests and SLICE-004 prerequisite failure-path evidence |
+| D-16 | Built-in single-lane Shipwright workflow in M2 (`FR-025`) with mode pairing, evidence-backed done gates, and `AGENTS.md` lesson capture | [Shipwright workflow](contracts/shipwright-workflow.md), [ADR-0006](adr/0006-native-single-lane-shipwright-workflow.md) |
+| D-17 | System-prompt harness, explicit prompt caching, live streaming events, `@`/`!`/`ctrl+g`/`web_fetch` daily ergonomics (`FR-026`) | Protocol v1 fixtures, prompt-cache tests, and M1/M2 TUI PTY tests |
 
-All 19 local slice specs now assign acceptance/failure cases, boundary schemas, planned verifier commands, owner, dependencies and evidence requirements. The final review resolved the remote MCP authentication choice with explicit maintainer approval for OAuth plus static keys. Schemas/specifications are not generated execution evidence. Integration failures remain visible gates, not silent scope reductions.
+All 20 local slice specs assign acceptance/failure cases, boundary schemas, planned verifier commands, owner, parallel lane dependencies, and evidence requirements, with M0 and M1 cut into session-sized Shipwright tickets under [docs/tickets](tickets/README.md). Schemas/specifications are not generated execution evidence. Integration failures remain visible gates, not silent scope reductions.
 
 ## 8. Release gates
 
 | Gate | Required evidence |
 | --- | --- |
-| Ready to implement a slice | Its prerequisites above resolved, acceptance and failure cases mapped, interface/schema details supplied, and verifier reviewed. |
-| M0 complete | FR-001 and FR-022 pass; accepted NFR-001 checks execute in CI; activation claims link to actual failing/passing evidence. |
-| M1 complete | M1 portions of FR-002–FR-007, FR-009, FR-010, FR-017, FR-018, and FR-020 pass. Minimum containment, authorization, and trust boundaries hold. NFR-002, NFR-005, and NFR-009 pass. Real edit-test-repair tasks succeed in TUI and headless with recorded evidence. |
-| M2 complete | Every P0 criterion, including required native ChatGPT sign-in, passes. NFR-006 passes; containment/rewind/auth claims have evidence; the maintainer reports daily-driver readiness. Any scope change requires an explicit maintainer decision. |
-| Any binary release | FR-023 install, target/linkage, signatures/provenance, dependency/license, and verification evidence exists; publication is authorized by the maintainer. |
+| Ready to implement a ticket | Prerequisite tickets done, acceptance and failure cases mapped, schemas synced, and test seam defined. |
+| M0 complete | FR-001 and FR-022 pass; dependency/static-musl spike resolved; calibrated NFR-001 checks execute in CI; activation claims link to real failing/passing evidence. |
+| M1 complete | Loop-first portions of FR-002–FR-007, FR-009, FR-010, FR-017, FR-018, FR-020, and FR-026 pass (Anthropic + OpenAI Responses + prompt caching + core tools + containment + plain TUI). NFR-002, NFR-005, and NFR-009 pass. Real edit-test-repair tasks succeed in TUI and headless with recorded evidence. |
+| M2 complete (Daily Driver) | All M0–M2 P0 criteria pass across parallel lanes, including 12 providers/4 APIs, full modes, trust + `web_fetch`, checkpoints/rewind, complete Linux containment, local/static MCP, full TUI, and **built-in Shipwright workflow (FR-025)**. NFR-006 passes; maintainer reports daily-driver readiness on multi-file workflows. |
+| M3 complete (Public Release) | FR-008 (SIWC), FR-016 OAuth/CIMD, and FR-023 (`x86_64` + `aarch64` static binaries, checksums, minisign signatures, provenance, `cargo install mocha-code --locked`, complete doctor) pass with real target/account evidence; publication is authorized by the maintainer. |
 
 A planned test command, a mock narrative, registry metadata, or an `ACTIVE` label is not execution evidence. Unresolved prerequisites and failed checks remain visible and block their dependent claim.
 
 ## 9. Build handoff
 
-[The documentation index](README.md) defines authority and status. [Architecture](04-architecture.md) orders the work. Four contracts define runtime, tools/policy, providers/MCP, and storage/context behavior. [Verification](verification.md) maps all requirements to slices and evidence. [The complete slice index](slices/README.md) links all 19 concrete implementation specifications, beginning with SLICE-001.
-
-The feature roadmap and UI design have been reconciled to this scope. The older blueprint is historical. No application behavior, CI guard, benchmark, provider access, or release artifact is claimed as proved by documentation checks. The maintainer confirmed shared understanding on November 14, 2026. SLICE-001 is ready for implementation.
+[AGENTS.md](../AGENTS.md) and [the documentation index](README.md) define authority and status. [Architecture](04-architecture.md) orders the parallel lanes. Five contracts define runtime, tools/policy, providers/MCP, storage/context, and Shipwright workflow behavior. [Verification](verification.md) maps all 35 requirements to slices and evidence. [The complete slice index](slices/README.md) links all 20 slice specifications, and [the Shipwright ticket backlog](tickets/README.md) breaks M0–M1 into session-sized tickets starting with Ticket 01.
 
 ## 10. Revision history
+
+- Revision 6, December 3, 2026: incorporates Shipwright review and maintainer confirmation — restructures milestones into loop-first M0–M3 with parallel M2 lanes (ADR-0004); moves read-before-write into the harness read ledger and flattens tool schemas (ADR-0005); adds built-in single-lane Shipwright workflow FR-025 (ADR-0006); splits NFR-001 harness overhead from OS `fsync` and shadow-Git checkpoint budgets (ADR-0007); adds FR-026 daily developer ergonomics (system-prompt harness, prompt caching, live streaming events, `@`, `!`, `ctrl+g`, loopback containment, `web_fetch`); cuts M0–M1 into local Shipwright tickets under `docs/tickets/`. Implementation remains pending.
 
 - Revision 5, November 14, 2026: completes the local 19-slice specification review; confirms remote MCP browser OAuth plus static keys; supplies version-1 boundary schemas and acceptance corpus; closes context/capture/queue/redaction/rewind/UI/release detail gaps and corrects UI-versus-SIWC blocking dependencies. Actual implementation and external feasibility gates remain pending.
 
