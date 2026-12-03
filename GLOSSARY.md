@@ -63,3 +63,27 @@ _Avoid_: Sandbox mode when referring to approval behavior.
 **Unattended mode**:
 A permission mode that proceeds within existing authority and stops when new approval or required user input is needed.
 _Avoid_: Unrestricted mode, full access.
+
+**Read ledger**:
+The engine's internal per-session record of canonical workspace paths, file identities, content hashes, observed spans, and redacted ranges used to enforce read-before-write without requiring model-supplied observation tokens.
+_Avoid_: Observation token when referring to model tool arguments.
+
+**Loopback containment**:
+An explicitly granted Linux subprocess network profile that allows `127.0.0.1` / `::1` local server traffic for tests and verification while still denying external Internet and arbitrary Unix-socket egress.
+_Avoid_: Network on or unrestricted networking.
+
+**Harness overhead**:
+In-process Mocha dispatch, policy, ledger, serialization, and queue work per tool call, measured separately from OS `fsync` durability waits, shadow-Git checkpoint I/O, and intrinsic tool runtime.
+_Avoid_: Total tool latency when referring only to in-process overhead.
+
+**Prompt cache breakpoint**:
+An explicit adapter-level prefix boundary (such as Anthropic `cache_control` markers or stable OpenAI message prefixes) used to avoid re-billing and re-processing unchanged system instructions, tool schemas, and earlier conversation turns.
+_Avoid_: Response caching when referring to provider prefix caching.
+
+**Workflow stage**:
+The active step of Mocha's built-in Shipwright engineering loop (`context`, `sharpen`, `spec`, `tickets`, `build`, `verify`, `review`, `ship`, `learn`, `retro`, or side doors `debug`, `vet`, `decide`, `handoff`) tracked explicitly in session state.
+_Avoid_: Permission mode when referring to the engineering phase.
+
+**Done gate**:
+An evidence-backed prerequisite that must hold before a Shipwright ticket or workflow stage can be marked complete (such as observed passing checks, verified live behavior, or explicit human approval for irreversible ship actions).
+_Avoid_: Model assertion of completion.
