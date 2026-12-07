@@ -1,6 +1,6 @@
 # Mocha documentation
 
-Current baseline: December 3, 2026 (PRD Revision 6, Architecture Revision 8). The repository is in specification and Shipwright ticketing work; zero Rust application code exists yet. The maintainer confirmed the loop-first M0–M3 milestone restructure, harness-owned tool schemas, daily-driver ergonomics, and built-in single-lane Shipwright workflow on December 3, 2026. All 20 slices have local specifications and M0–M1 are cut into session-sized Shipwright tickets under [docs/tickets](tickets/README.md). No runtime, benchmark, account-access, or active Rust CI claim follows from these documents.
+Current baseline: December 6, 2026 (PRD Revision 6, Architecture Revision 8, post-review hardened contracts & ADR-0008). The repository is in specification and Shipwright ticketing work; zero Rust application code exists yet. The maintainer confirmed the loop-first M0–M3 milestone restructure, harness-owned tool schemas, daily-driver ergonomics, built-in single-lane Shipwright workflow, and pre-build security/harness hardenings. All 20 slices have local specifications and M0–M1 are cut into session-sized Shipwright tickets under [docs/tickets](tickets/README.md). No runtime, benchmark, account-access, or active Rust CI claim follows from these documents.
 
 ## Authority and reading order
 
@@ -12,7 +12,7 @@ Current baseline: December 3, 2026 (PRD Revision 6, Architecture Revision 8). Th
 6. [The slice index](slices/README.md) links all 20 local specifications and their parallel dependency graph. [The ticket index](tickets/README.md) breaks M0 and M1 into session-sized Shipwright tickets starting with [Ticket 01](tickets/M0/01-toolchain-and-dep-spike.md).
 7. [UI design](../DESIGN.md) supplies reconciled visual interactions within the PRD scope. [Feature roadmap](FEATURES.md) separates MVP from later ideas.
 
-The [glossary](../GLOSSARY.md) defines terms. [ADRs](adr/0001-bounded-local-recovery-storage.md) (`0001`–`0007`) record costly tradeoffs. Research explains evidence and uncertainty; it cannot expand scope or override current contracts. Conflicts require updating the owning specification and affected references before implementation.
+The [glossary](../GLOSSARY.md) defines terms. [ADRs](adr/0001-bounded-local-recovery-storage.md) (`0001`–`0008`) record costly tradeoffs. Research explains evidence and uncertainty; it cannot expand scope or override current contracts. Conflicts require updating the owning specification and affected references before implementation.
 
 ## Settled handoff
 

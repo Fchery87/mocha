@@ -16,11 +16,12 @@
       "properties": {
         "layout": { "enum": ["full", "inline"] },
         "theme": { "enum": ["auto", "dark", "light"] },
-        "palette": { "const": "volt" },
+        "palette": { "const": "espresso" },
         "motion": { "enum": ["full", "reduced"] },
         "mouse": { "type": "boolean" },
         "ascii": { "type": "boolean" },
-        "rail": { "enum": ["auto", "always", "never"] }
+        "rail": { "enum": ["auto", "always", "never"] },
+        "notify": { "enum": ["auto", "bell", "osc9", "off"] }
       },
       "required": [],
       "additionalProperties": false
@@ -53,11 +54,16 @@
     "limits": {
       "type": "object",
       "properties": {
-        "provider_steps": { "type": "integer", "minimum": 1 },
-        "tool_calls": { "type": "integer", "minimum": 1 },
-        "turn_seconds": { "type": "integer", "minimum": 1 },
-        "command_seconds": { "type": "integer", "minimum": 1 },
-        "capture_bytes": { "type": "integer", "minimum": 32768 },
+        "provider_steps": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "tool_calls": { "type": "integer", "minimum": 1, "maximum": 2000 },
+        "turn_seconds": { "type": "integer", "minimum": 1, "maximum": 14400 },
+        "command_seconds": { "type": "integer", "minimum": 1, "maximum": 3600 },
+        "connect_seconds": { "type": "integer", "minimum": 1, "maximum": 120 },
+        "first_event_seconds": { "type": "integer", "minimum": 1, "maximum": 900 },
+        "stream_idle_seconds": { "type": "integer", "minimum": 1, "maximum": 900 },
+        "capture_bytes": { "type": "integer", "minimum": 32768, "maximum": 268435456 },
+        "session_spill_bytes": { "type": "integer", "minimum": 1048576, "maximum": 4294967296 },
+        "checkpoint_max_file_bytes": { "type": "integer", "minimum": 65536, "maximum": 104857600 },
         "background_jobs": { "type": "integer", "minimum": 1, "maximum": 16 }
       },
       "required": [],

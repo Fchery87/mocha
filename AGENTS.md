@@ -23,8 +23,9 @@ Current phase: **specification and Shipwright ticketing complete; zero Rust appl
 - `docs/verification.md` — Requirement-to-evidence map and performance protocol.
 - `docs/slices/` — 20 slice specs (`SLICE-001`–`SLICE-020`) and canonical `manifest.json`.
 - `docs/tickets/` — Authoritative session-sized Shipwright build tickets (`README.md` + M0/M1 ticket files).
-- `docs/adr/` — Architecture Decision Records (`0001`–`0007`).
-- `DESIGN.md` — Reconciled TUI visual and interaction reference.
+- `docs/adr/` — Architecture Decision Records (`0001`–`0008`).
+- `DESIGN.md` — Reconciled TUI visual and interaction reference (Espresso Studio Hybrid).
+- `prototypes/` — Non-runtime interactive visual prototypes (`mocha_tui_demo.py`, `showcase.html`) referencing `DESIGN.md`.
 - `GLOSSARY.md` — Canonical domain vocabulary.
 - `scripts/` — Automated doc, slice, permission, schema, and corpus consistency validators.
 
@@ -75,6 +76,7 @@ Respect these accepted ADRs in `docs/adr/`:
 - [0005: Harness-owned read ledger and flat tool schemas](docs/adr/0005-harness-owned-read-ledger-and-flat-tool-schemas.md)
 - [0006: Native single-lane Shipwright workflow in MVP](docs/adr/0006-native-single-lane-shipwright-workflow.md)
 - [0007: Separate harness overhead from I/O and checkpoint budgets](docs/adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md)
+- [0008: Linux containment kernel mechanisms, allowlists, and minimum ABI](docs/adr/0008-linux-containment-mechanisms-and-abi.md)
 
 ## Shipwright settings
 
@@ -86,7 +88,7 @@ Respect these accepted ADRs in `docs/adr/`:
 - Main branch: `main`
 - Sync style: rebase
 - Agents may merge their own PRs: no
-- Parallel lanes: up to 3 (once M1 `SLICE-007` completes; M0/M1 tickets run in parallel only where `Blocked by` permits)
+- Parallel lanes: up to 3 simultaneous (across 4 named M2 lanes A–D once M1 `SLICE-007` completes; M0/M1 tickets run in parallel only where `Blocked by` permits)
 
 ## Lessons
 
@@ -94,3 +96,5 @@ Respect these accepted ADRs in `docs/adr/`:
 - Do not require LLMs to echo opaque `observation_id` tokens or use top-level `oneOf` in tool parameter schemas; enforce read-before-write inside the harness ledger and keep tool schemas flat across providers. (2026-12-03)
 - Keep `protocol.schema.json` synchronized with `DESIGN.md` before coding; every TUI indicator (live bash output, thinking, usage, compaction, checkpoints, workflow stage) must have an explicit protocol v1 event or method. (2026-12-03)
 - Never combine in-process harness latency (`≤ 1 ms`) with OS `fsync` or shadow-Git checkpoint I/O in a single uncalibrated gate; measure each boundary honestly. (2026-12-03)
+- Never specify Landlock as a path denylist or claim Landlock + seccomp-BPF enforces IP-based loopback filtering; use explicit Landlock read allowlists and isolated `CLONE_NEWNET` (or port-scoped bridges) per ADR-0008. (2026-12-06)
+- Never mutate the cached system/root instruction prefix when discovering subtree `AGENTS.md` files mid-session; inject dynamic subtree guidance at the turn tail to keep Anthropic/OpenAI KV prompt caches hot. (2026-12-06)

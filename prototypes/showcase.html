@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mocha Code — AAA TUI Design Studio</title>
+<style>
+  :root {
+    --studio-bg: #0A0A0C;
+    --studio-panel: #121216;
+    --studio-border: #23232B;
+    --studio-text: #EAEAEF;
+    --studio-muted: #88889A;
+    --studio-accent: #E5A96A;
+    --mono: "JetBrains Mono", "Berkeley Mono", "Iosevka", "Fira Code", "Cascadia Code", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: radial-gradient(1200px 600px at 20% -10%, rgba(229, 169, 106, 0.08), transparent 60%),
+                radial-gradient(900px 500px at 85% 0%, rgba(120, 140, 255, 0.06), transparent 55%),
+                var(--studio-bg);
+    color: var(--studio-text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 28px 28px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shell {
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* Studio Header */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--studio-border);
+  }
+  .hero-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, #2A2018, #15110E);
+    border: 1px solid rgba(229, 169, 106, 0.35);
+    display: grid;
+    place-items: center;
+    color: #E5A96A;
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 17px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+  .hero h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    font-size: 13px;
+    color: var(--studio-muted);
+    margin-top: 4px;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--studio-muted);
+  }
+  .pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+  }
+
+  /* Concept Selector Cards */
+  .concepts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 960px) {
+    .concepts { grid-template-columns: 1fr; }
+  }
+  .concept-card {
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
+    text-align: left;
+    color: inherit;
+  }
+  .concept-card:hover {
+    border-color: #3A3A48;
+    transform: translateY(-1px);
+  }
+  .concept-card.active {
+    border-color: var(--card-accent, #E5A96A);
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.005));
+    box-shadow: 0 0 0 1px var(--card-accent, #E5A96A) inset, 0 12px 30px rgba(0,0,0,0.35);
+  }
+  .concept-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .concept-name {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .concept-key {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(255,255,255,0.06);
+    color: var(--studio-muted);
+  }
+  .swatches {
+    display: flex;
+    gap: 4px;
+  }
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.18);
+  }
+  .concept-tagline {
+    font-size: 12px;
+    color: var(--studio-muted);
+    line-height: 1.45;
+  }
+
+  /* Control Toolbar */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding: 10px 12px;
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 12px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--studio-muted);
+    margin-right: 4px;
+  }
+  .btn {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,0.035);
+    color: #C7C7D4;
+    cursor: pointer;
+    transition: all 120ms ease;
+  }
+  .btn:hover {
+    background: rgba(255,255,255,0.08);
+    color: #FFFFFF;
+  }
+  .btn.active {
+    background: rgba(229, 169, 106, 0.16);
+    border-color: rgba(229, 169, 106, 0.45);
+    color: #F4D2A8;
+  }
+
+  /* Terminal Stage */
+  .stage-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+  .terminal-window {
+    width: 100%;
+    max-width: 1420px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0,0,0,0.6);
+    transition: max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1), background 180ms ease;
+  }
+  .terminal-window.size-narrow { max-width: 720px; }
+  .terminal-window.size-standard { max-width: 1040px; }
+  .terminal-window.size-wide { max-width: 1420px; }
+
+  .window-bar {
+    height: 36px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    user-select: none;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .traffic {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    opacity: 0.85;
+  }
+  .dot.r { background: #FF5F56; }
+  .dot.y { background: #FFBD2E; }
+  .dot.g { background: #27C93F; }
+
+  /* Live TUI Screen */
+  .tui-screen {
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.48;
+    font-variant-ligatures: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 610px;
+    position: relative;
+  }
+  .terminal-window.size-narrow .tui-screen {
+    font-size: 12.2px;
+    min-height: 460px;
+  }
+
+  .tui-header, .tui-subbar, .tui-pour, .tui-composer, .tui-footer {
+    flex-shrink: 0;
+  }
+  .tui-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+  .tui-main {
+    flex: 1;
+    min-width: 0;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .tui-rail {
+    width: 310px;
+    flex-shrink: 0;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .terminal-window.size-narrow .tui-rail,
+  .terminal-window.size-standard .tui-rail,
+  .tui-rail.hidden {
+    display: none;
+  }
+
+  /* TUI Atoms */
+  .row-lr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .row-l, .row-r {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .badge {
+    padding: 1px 7px;
+    border-radius: 3px;
+    font-weight: 700;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+  }
+  .code-well {
+    padding: 8px 12px;
+    border-radius: 4px;
+    font-size: 12.2px;
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .diff-line {
+    padding: 1px 10px;
+    white-space: pre;
+    font-size: 12.2px;
+  }
+  .dock-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 90ms ease, filter 90ms ease;
+  }
+  .dock-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+  .toast {
+    position: absolute;
+    right: 16px;
+    bottom: 92px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: all 180ms ease;
+    z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Architecture Breakdown Grid */
+  .details-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) {
+    .details-grid { grid-template-columns: 1fr; }
+  }
+  .detail-card {
+    background: var(--studio-panel);
+    border: 1px solid var(--studio-border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .detail-card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .detail-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12.5px;
+    color: #B6B6C6;
+    line-height: 1.45;
+  }
+  .detail-card li::before {
+    content: "▸ ";
+    color: var(--studio-accent);
+    font-family: var(--mono);
+  }
+  .palette-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--studio-border);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #D2D2E0;
+    cursor: pointer;
+  }
+  .chip i {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  /* NO_COLOR override */
+  .no-color-mode * {
+    color: #E2E2E2 !important;
+    background-color: #0D0D0D !important;
+    border-color: #666666 !important;
+  }
+  .no-color-mode .badge,
+  .no-color-mode .dock-btn.selected {
+    background-color: #E2E2E2 !important;
+    color: #0D0D0D !important;
+  }
+
+  .blink {
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="hero">
+    <div class="hero-title">
+      <div class="logo-badge">◈</div>
+      <div>
+        <h1>Mocha Code — AAA TUI Design Prototypes</h1>
+        <p>Three distinct terminal design languages mapped 1:1 to PRD Rev 6, Protocol v1, and Built-in Shipwright (FR-025 / FR-026).</p>
+      </div>
+    </div>
+    <div class="hero-meta">
+      <span class="pill">Keys: 1 / 2 / 3 Concept</span>
+      <span class="pill">← / → Scene</span>
+      <span class="pill">T Theme</span>
+      <span class="pill">R Rail</span>
+      <span class="pill">Space Stream</span>
+    </div>
+  </header>
+
+  <!-- Concept Cards -->
+  <section class="concepts" id="conceptCards"></section>
+
+  <!-- Interactive Controls -->
+  <section class="controls">
+    <div class="btn-group" id="sceneBtns">
+      <span class="group-label">Scene</span>
+    </div>
+    <div class="btn-group">
+      <span class="group-label">Viewport</span>
+      <button class="btn" data-size="narrow">80×24</button>
+      <button class="btn" data-size="standard">120×34</button>
+      <button class="btn active" data-size="wide">152×40 + Rail</button>
+    </div>
+    <div class="btn-group">
+      <span class="group-label">Mode</span>
+      <button class="btn active" data-theme="dark">Dark</button>
+      <button class="btn" data-theme="light">Light</button>
+      <button class="btn" data-theme="no_color">NO_COLOR</button>
+      <button class="btn" data-theme="ascii">ASCII</button>
+      <button class="btn active" id="railToggle">Rail: On</button>
+      <button class="btn active" id="animToggle">Stream: Live</button>
+    </div>
+  </section>
+
+  <!-- Simulated Terminal Stage -->
+  <section class="stage-wrap">
+    <div class="terminal-window size-wide" id="termWindow">
+      <div class="window-bar" id="winBar">
+        <div class="traffic">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+          <span style="margin-left: 10px; opacity: 0.8;" id="winTitle">mocha — ~/Documents/dev-projects/mocha</span>
+        </div>
+        <div id="winMetrics" style="opacity: 0.65;">152×40 · truecolor · protocol v1</div>
+      </div>
+      <div class="tui-screen" id="tuiScreen"></div>
+    </div>
+  </section>
+
+  <!-- Design System Breakdown -->
+  <section class="details-grid" id="detailsGrid"></section>
+
+</div>
+
+<script>
+const PALETTES = {
+  espresso: {
+    name: "Espresso Studio ★",
+    key: "1",
+    subtitle: "Approved Flagship Hybrid",
+    tagline: "Roasted obsidian + crema copper, borderless tonal transcript & 1-cell rails, 1-line Shipwright pipeline stepper, and floating rounded composer & dock.",
+    dark: {
+      canvas: "#110F0E", surface: "#181513", elevated: "#221E1B", well: "#0B0A09",
+      hairline: "#362E28", text: "#F3EDE5", secondary: "#B8ADA2", muted: "#7D736A",
+      accent: "#E5A96A", accent2: "#D48C56", accentBg: "#2E2218",
+      green: "#7EC692", greenBg: "#16261B",
+      red: "#E27067", redBg: "#2A1716",
+      amber: "#ECB95F", amberBg: "#2D2312",
+      cyan: "#7EB9C9", cyanBg: "#152328",
+      badgeFg: "#14100D", winBar: "#151210"
+    },
+    light: {
+      canvas: "#FAF6F1", surface: "#F2EBE2", elevated: "#E8DFD3", well: "#EFE8DF",
+      hairline: "#D5C8B8", text: "#221C18", secondary: "#574D44", muted: "#8A7E72",
+      accent: "#B36222", accent2: "#8C4A18", accentBg: "#F2E1CE",
+      green: "#226E3F", greenBg: "#E1F1E6",
+      red: "#B43830", redBg: "#F8E1DF",
+      amber: "#9B6309", amberBg: "#F7EBD7",
+      cyan: "#206B80", cyanBg: "#E0EFF3",
+      badgeFg: "#FAF6F1", winBar: "#EDE5DA"
+    },
+    bullets: [
+      "Approved flagship in DESIGN.md: roasted obsidian + crema copper (Espresso Dark) and Oat Milk paper (Light).",
+      "1-line Shipwright Pipeline Stepper beneath the header surfaces exact stage & evidence gate (GATE: TESTS ✓ / NOT VERIFIED).",
+      "Borderless transcript with tonal elevation bands & 1-cell rails (▎) so drag-selection copies pure source cleanly.",
+      "Floating rounded composer card (╭─╮) with unified stage/mode/sandbox/model strip and matching rounded approval dock."
+    ]
+  },
+  carbon: {
+    name: "Carbon Precision",
+    key: "2",
+    subtitle: "Swiss Technical Instrument",
+    tagline: "Matte carbon + volt-lime/cyan telemetry, 1-line live Shipwright pipeline stepper, flight-recorder tool ledger & hardware-keycap approval deck.",
+    dark: {
+      canvas: "#0B0D11", surface: "#12161E", elevated: "#1A202C", well: "#07090C",
+      hairline: "#2A3344", text: "#EDF2F8", secondary: "#A4B0C3", muted: "#667389",
+      accent: "#C6FF5E", accent2: "#5CE1E6", accentBg: "#1E2914",
+      green: "#3ED68D", greenBg: "#0E251B",
+      red: "#FF5F70", redBg: "#2B1218",
+      amber: "#FFB43B", amberBg: "#2D220E",
+      cyan: "#5CE1E6", cyanBg: "#10252A",
+      badgeFg: "#0B0D11", winBar: "#0E1117"
+    },
+    light: {
+      canvas: "#F5F7FA", surface: "#EBEEF4", elevated: "#E0E6F0", well: "#EEF1F7",
+      hairline: "#C6CFE0", text: "#10141B", secondary: "#465266", muted: "#76849B",
+      accent: "#0B7A75", accent2: "#1D63DC", accentBg: "#DAF0EE",
+      green: "#147647", greenBg: "#DDF2E7",
+      red: "#C6283C", redBg: "#FCE3E6",
+      amber: "#AB6700", amberBg: "#FDF0D4",
+      cyan: "#1D63DC", cyanBg: "#E2ECFC",
+      badgeFg: "#FFFFFF", winBar: "#E5E9F1"
+    },
+    bullets: [
+      "1-line Shipwright Pipeline Stepper across the top: see context → sharpen → spec → tickets → BUILD → verify → review → ship at a glance.",
+      "Flight-recorder tool rows with right-aligned tabular telemetry (ms, diff counts, blake3 hash, evidence_id).",
+      "Explicit containment & mode badges ([AUTO] [SANDBOX:NET-OFF]) always visible for zero-ambiguity safety.",
+      "High-contrast amber Command-Deck approval bar with tactile keycaps ([Y] [S] [D] [N]) for speed under pressure."
+    ]
+  },
+  velvet: {
+    name: "Velvet Noir",
+    key: "3",
+    subtitle: "Editorial Spatial Canvas",
+    tagline: "Spacious indigo-charcoal canvas, caramel-copper & lavender accents, ultra-quiet top chrome, and floating rounded composer & rail cards.",
+    dark: {
+      canvas: "#0E1017", surface: "#151824", elevated: "#1E2233", well: "#090B11",
+      hairline: "#303652", text: "#EEF0F9", secondary: "#A7AEC8", muted: "#6B7392",
+      accent: "#F09B74", accent2: "#A3AEFF", accentBg: "#271F26",
+      green: "#6EE7B7", greenBg: "#112722",
+      red: "#FB7185", redBg: "#2C151E",
+      amber: "#FBBF24", amberBg: "#2C2312",
+      cyan: "#93C5FD", cyanBg: "#152136",
+      badgeFg: "#0E1017", winBar: "#11131D"
+    },
+    light: {
+      canvas: "#F7F8FC", surface: "#FFFFFF", elevated: "#EDF0F8", well: "#EFF2F9",
+      hairline: "#D3D9E9", text: "#181B29", secondary: "#4E5570", muted: "#8088A6",
+      accent: "#C85A32", accent2: "#4F5BD5", accentBg: "#FBECE5",
+      green: "#0D7A59", greenBg: "#DFF5ED",
+      red: "#C62C47", redBg: "#FDE3E8",
+      amber: "#A66700", amberBg: "#FEF0D5",
+      cyan: "#3559C7", cyanBg: "#E5EBFC",
+      badgeFg: "#FFFFFF", winBar: "#EFF1F7"
+    },
+    bullets: [
+      "Ultra-quiet top chrome keeps focus centered; all status pills live inside the floating rounded composer card where your eyes already rest.",
+      "Sharp contrast between open, borderless editorial transcript prose and softly framed interactive cards (╭─╮).",
+      "Collapsible inline tool drawers keep long coding sessions calm and scannable without losing evidence access.",
+      "Floating card-based right rail (Workflow, Tasks, Changed, Checkpoints) feels like a native Ghostty/Raycast studio."
+    ]
+  }
+};
+
+const SCENES = [
+  { id: "coding", label: "Active Loop + Bash" },
+  { id: "welcome", label: "Welcome" },
+  { id: "shipwright", label: "Shipwright /build" },
+  { id: "approval", label: "Approval + Taint" },
+  { id: "diff", label: "/diff Overlay" },
+  { id: "ergonomics", label: "@ / ! / Queue" },
+  { id: "rewind", label: "Ctrl+Z Rewind" },
+];
+
+const ASCII_MAP = {
+  "▎": "|", "┃": "|", "│": "|", "─": "-", "━": "=",
+  "╭": "+", "╮": "+", "╰": "+", "╯": "+",
+  "·": ".", "•": "*", "●": "*", "○": "o", "◌": "o",
+  "◈": "*", "◆": "*", "◇": "o", "▸": ">", "▾": "v",
+  "✓": "+", "✗": "x", "⚠": "!", "▓": "#", "░": ".",
+  "→": "->", "⏎": "CR", "…": "...", "∙": ".", "∘": "o", "❯": ">"
+};
+
+const state = {
+  concept: "espresso",
+  scene: "coding",
+  theme: "dark",
+  size: "wide",
+  rail: true,
+  animating: true,
+  tick: 0,
+  dockChoice: 0,
+  diffFile: 0,
+  rewindScope: 0,
+  toast: ""
+};
+
+function g(str) {
+  if (state.theme !== "ascii") return str;
+  return str.replace(/./g, ch => ASCII_MAP[ch] ?? ch);
+}
+
+function pal() {
+  const tone = state.theme === "light" ? "light" : "dark";
+  return PALETTES[state.concept][tone];
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function showToast(msg) {
+  state.toast = msg;
+  render();
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => { state.toast = ""; render(); }, 2200);
+}
+
+function renderConceptCards() {
+  const el = document.getElementById("conceptCards");
+  el.innerHTML = Object.entries(PALETTES).map(([id, cfg]) => {
+    const d = cfg.dark;
+    const active = state.concept === id ? "active" : "";
+    return `
+      <button class="concept-card ${active}" style="--card-accent:${d.accent}" data-concept="${id}">
+        <div class="concept-top">
+          <div class="concept-name">
+            <span class="concept-key">${cfg.key}</span>
+            ${cfg.name}
+            <span style="font-weight:400; color:var(--studio-muted); font-size:12px;">· ${cfg.subtitle}</span>
+          </div>
+          <div class="swatches">
+            <span class="swatch" style="background:${d.canvas}"></span>
+            <span class="swatch" style="background:${d.surface}"></span>
+            <span class="swatch" style="background:${d.accent}"></span>
+            <span class="swatch" style="background:${d.accent2}"></span>
+            <span class="swatch" style="background:${d.green}"></span>
+          </div>
+        </div>
+        <div class="concept-tagline">${cfg.tagline}</div>
+      </button>
+    `;
+  }).join("");
+
+  el.querySelectorAll("[data-concept]").forEach(btn => {
+    btn.onclick = () => { state.concept = btn.dataset.concept; render(); };
+  });
+}
+
+function renderSceneButtons() {
+  const wrap = document.getElementById("sceneBtns");
+  wrap.innerHTML = `<span class="group-label">Scene</span>` + SCENES.map(s =>
+    `<button class="btn ${state.scene === s.id ? "active" : ""}" data-scene="${s.id}">${s.label}</button>`
+  ).join("");
+  wrap.querySelectorAll("[data-scene]").forEach(btn => {
+    btn.onclick = () => { state.scene = btn.dataset.scene; render(); };
+  });
+}
+
+function buildHeaderHTML(p) {
+  const c = state.concept;
+  const narrow = state.size === "narrow";
+  const mode = state.scene === "approval"
+    ? { lbl: "APPROVE", fg: p.amber, bg: p.amberBg }
+    : state.scene === "diff"
+    ? { lbl: "PLAN", fg: p.cyan, bg: p.cyanBg }
+    : { lbl: "AUTO", fg: p.green, bg: p.greenBg };
+
+  const bar = g("▓▓▓░░░");
+
+  if (c === "espresso") {
+    const gate = state.scene === "shipwright"
+      ? `<span class="badge" style="color:${p.amber}; background:${p.amberBg};">GATE: NOT VERIFIED</span>`
+      : `<span class="badge" style="color:${p.green}; background:${p.greenBg};">${g("GATE: TESTS ✓")}</span>`;
+
+    const pipeline = state.scene !== "welcome" ? `
+      <div class="tui-subbar" style="background:${p.well}; padding:5px 14px; border-bottom:1px solid ${p.hairline}; font-size:11.8px;">
+        <div class="row-lr">
+          <div class="row-l" style="gap:6px;">
+            <span style="color:${p.muted}; font-weight:700;">SHIPWRIGHT</span>
+            ${narrow ? `
+              <span style="color:${p.green};">${g("✓×4")}</span>
+              <span style="color:${p.hairline};">${g("─")}</span>
+              <span class="badge" style="color:${p.accent}; background:${p.accentBg};">${g("● BUILD T-04")}</span>
+              <span style="color:${p.muted};">${g("─ ○ verify ─ ○ review ─ ○ ship")}</span>
+            ` : `
+              <span style="color:${p.green};">${g("✓ context")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ sharpen")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ spec")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ tickets")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span class="badge" style="color:${p.accent}; background:${p.accentBg};">${g("● BUILD T-04")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.muted};">${g("○ verify ─ ○ review ─ ○ ship")}</span>
+            `}
+          </div>
+          <div class="row-r">${gate}</div>
+        </div>
+      </div>` : "";
+
+    return `
+      <div class="tui-header" style="background:${p.surface}; padding:7px 14px; border-bottom:1px solid ${p.hairline};">
+        <div class="row-lr">
+          <div class="row-l">
+            <span style="color:${p.accent}; font-weight:700;">${g("◈")}</span>
+            <span style="color:${p.text}; font-weight:700; letter-spacing:0.04em;">MOCHA</span>
+            <span style="color:${p.hairline};">${g("│")}</span>
+            <span style="color:${p.secondary};">mocha</span>
+            <span style="color:${p.muted};">main</span>
+          </div>
+          <div class="row-r">
+            <span class="badge" style="color:${mode.fg}; background:${mode.bg};">${mode.lbl}</span>
+            <span style="color:${p.secondary};">sonnet-4</span>
+            <span style="color:${p.accent};">${narrow ? "42%" : bar + " 42%"}</span>
+            ${!narrow ? `<span style="color:${p.muted};">${g("· 84% cache")}</span>` : ""}
+          </div>
+        </div>
+      </div>${pipeline}`;
+  }
+
+  if (c === "carbon") {
+    const gate = state.scene === "shipwright"
+      ? `<span class="badge" style="color:${p.amber}; background:${p.amberBg};">GATE: NOT VERIFIED</span>`
+      : `<span class="badge" style="color:${p.green}; background:${p.greenBg};">${g("GATE: TESTS ✓")}</span>`;
+
+    const pipeline = state.scene !== "welcome" ? `
+      <div class="tui-subbar" style="background:${p.well}; padding:5px 14px; border-bottom:1px solid ${p.hairline}; font-size:11.8px;">
+        <div class="row-lr">
+          <div class="row-l" style="gap:6px;">
+            <span style="color:${p.muted}; font-weight:700;">SHIPWRIGHT</span>
+            ${narrow ? `
+              <span style="color:${p.green};">${g("✓×4")}</span>
+              <span style="color:${p.hairline};">${g("─")}</span>
+              <span class="badge" style="color:${p.accent}; background:${p.accentBg};">${g("● BUILD T-04")}</span>
+              <span style="color:${p.muted};">${g("─ ○ verify ─ ○ review ─ ○ ship")}</span>
+            ` : `
+              <span style="color:${p.green};">${g("✓ context")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ sharpen")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ spec")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.green};">${g("✓ tickets")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span class="badge" style="color:${p.accent}; background:${p.accentBg};">${g("● BUILD T-04")}</span><span style="color:${p.hairline};">${g("─")}</span>
+              <span style="color:${p.muted};">${g("○ verify ─ ○ review ─ ○ ship")}</span>
+            `}
+          </div>
+          <div class="row-r">${gate}</div>
+        </div>
+      </div>` : "";
+
+    return `
+      <div class="tui-header" style="background:${p.surface}; padding:6px 14px; border-bottom:1px solid ${p.hairline};">
+        <div class="row-lr">
+          <div class="row-l">
+            <span class="badge" style="color:${p.badgeFg}; background:${p.accent};">MOCHA</span>
+            <span style="color:${p.text};">repo:mocha@main</span>
+            <span style="color:${mode.fg}; font-weight:700;">[${mode.lbl}]</span>
+            <span style="color:${p.cyan};">[${narrow ? "NET-OFF" : "SANDBOX:NET-OFF"}]</span>
+          </div>
+          <div class="row-r">
+            ${!narrow ? `<span style="color:${p.secondary};">claude-sonnet-4</span>` : ""}
+            <span style="color:${p.muted};">CTX</span>
+            <span style="color:${p.accent}; font-weight:700;">42.1k/200k</span>
+            ${!narrow ? `<span style="color:${p.green};">CACHE 84%</span>` : ""}
+          </div>
+        </div>
+      </div>${pipeline}`;
+  }
+
+  // Velvet Noir — ultra-quiet editorial header
+  return `
+    <div class="tui-header" style="background:${p.canvas}; padding:9px 20px 4px;">
+      <div class="row-lr">
+        <div class="row-l">
+          <span style="color:${p.accent};">${g("●")}</span>
+          <span style="color:${p.text}; font-weight:700;">mocha</span>
+          <span style="color:${p.muted};">~/dev/mocha</span>
+          <span style="color:${p.accent2};">${g("· main")}</span>
+        </div>
+        <div class="row-r" style="color:${p.muted};">
+          <span style="color:${p.secondary};">sonnet-4</span>
+          <span>${g("·")}</span>
+          <span>${narrow ? "42% ctx" : bar + " 42% ctx"}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function userBlock(p, text, meta) {
+  if (state.concept === "espresso") {
+    return `<div style="background:${p.surface}; border-left:3px solid ${p.accent}; padding:8px 12px; display:flex; justify-content:space-between; gap:12px;">
+      <span style="color:${p.text}; font-weight:600;">${esc(text)}</span>
+      <span style="color:${p.muted}; flex-shrink:0;">${esc(meta)}</span>
+    </div>`;
+  }
+  if (state.concept === "carbon") {
+    return `<div style="background:${p.surface}; border-left:3px solid ${p.accent}; padding:7px 12px; display:flex; justify-content:space-between; gap:12px;">
+      <span><span style="color:${p.accent}; font-weight:700; margin-right:8px;">YOU</span><span style="color:${p.text};">${esc(text)}</span></span>
+      <span style="color:${p.muted}; flex-shrink:0;">${esc(meta)}</span>
+    </div>`;
+  }
+  return `<div style="background:${p.surface}; border:1px solid ${p.hairline}; border-radius:10px; padding:9px 14px;">
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:${p.muted}; margin-bottom:3px;">
+      <span style="color:${p.accent}; font-weight:600;">you</span>
+      <span>${esc(meta)}</span>
+    </div>
+    <div style="color:${p.text}; font-weight:600;">${esc(text)}</div>
+  </div>`;
+}
+
+function toolRow(p, icon, iconCol, tool, target, telemetry) {
+  if (state.concept === "carbon") {
+    return `<div class="row-lr" style="padding:2px 4px;">
+      <div class="row-l">
+        <span style="color:${iconCol}; font-weight:700;">${g(icon)}</span>
+        <span style="color:${p.accent2}; font-weight:700; min-width:44px;">${tool.toUpperCase()}</span>
+        <span style="color:${p.text};">${esc(target)}</span>
+      </div>
+      <span style="color:${p.muted}; font-size:12px;">${esc(telemetry)}</span>
+    </div>`;
+  }
+  if (state.concept === "espresso") {
+    return `<div class="row-lr" style="border-left:2px solid ${iconCol}; padding:2px 0 2px 10px;">
+      <div class="row-l">
+        <span style="color:${iconCol}; font-weight:700;">${g(icon)}</span>
+        <span style="color:${p.secondary}; font-weight:600;">${tool}</span>
+        <span style="color:${p.text};">${esc(target)}</span>
+      </div>
+      <span style="color:${p.muted}; font-size:12px;">${esc(telemetry)}</span>
+    </div>`;
+  }
+  return `<div class="row-lr" style="padding:3px 6px;">
+    <div class="row-l">
+      <span style="color:${p.muted};">${g("▸")}</span>
+      <span style="color:${iconCol}; font-weight:700;">${g(icon)}</span>
+      <span style="color:${p.accent2};">${tool}</span>
+      <span style="color:${p.secondary};">${esc(target)}</span>
+    </div>
+    <span style="color:${p.muted}; font-size:12px;">${esc(telemetry)}</span>
+  </div>`;
+}
+
+function buildMainHTML(p) {
+  const sc = state.scene;
+  const c = state.concept;
+
+  if (sc === "welcome") {
+    const steam = [" ) ( ", "(  ) ", " ) ) ", "( (  "][Math.floor(state.tick / 3) % 4];
+    const heroMark = c === "espresso" ? `
+      <div style="display:flex; align-items:center; gap:18px; padding:8px 0 4px;">
+        <pre style="color:${p.accent}; line-height:1.25; font-weight:700;">${g(state.animating ? steam : " ) ( ")}\n${g("╭────╮╮")}\n${g("│▓▓▓▓├╯")}\n${g("╰────╯ ")}</pre>
+        <div>
+          <div style="color:${p.text}; font-weight:700; font-size:16px; letter-spacing:0.04em;">MOCHA CODE</div>
+          <div style="color:${p.secondary};">Terminal Coding Workbench · Built-in Shipwright</div>
+          <div style="color:${p.muted}; font-size:12px;">v0.1.0 · Static Linux Rust · Protocol v1</div>
+        </div>
+      </div>` : c === "carbon" ? `
+      <div style="border:1px solid ${p.hairline}; background:${p.surface}; padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <span style="color:${p.accent}; font-weight:700;">MOCHA CODE</span>
+          <span style="color:${p.secondary};">  //  SHIPWRIGHT ENGINEERING WORKBENCH</span>
+        </div>
+        <span style="color:${p.muted};">PROTO v1 · LINUX STATIC</span>
+      </div>` : `
+      <div style="padding:8px 4px;">
+        <div style="color:${p.accent}; font-size:12px; letter-spacing:0.2em;">${g(state.animating ? steam : " ) ( ")}</div>
+        <div style="color:${p.text}; font-size:17px; font-weight:700; margin-top:2px;">
+          <span style="color:${p.accent};">${g("◈")}</span> Mocha Code
+        </div>
+        <div style="color:${p.secondary}; margin-top:2px;">Calm, evidence-backed engineering in your terminal.</div>
+      </div>`;
+
+    return `
+      ${heroMark}
+      <div style="display:grid; grid-template-columns:116px 1fr; gap:5px 12px; padding:6px 4px; font-size:12.5px;">
+        <span style="color:${p.muted};">Workspace</span>
+        <span><b style="color:${p.text};">~/Documents/dev-projects/mocha</b> <span style="color:${p.green};">${g("(main · trusted ✓)")}</span></span>
+        <span style="color:${p.muted};">Connection</span>
+        <span><span style="color:${p.text};">Anthropic</span> <span style="color:${p.accent};">${g("· claude-sonnet-4")}</span> <span style="color:${p.green};">${g("(default · keychain ✓)")}</span></span>
+        <span style="color:${p.muted};">Containment</span>
+        <span><span style="color:${p.cyan};">Landlock + seccomp active</span> <span style="color:${p.muted};">${g("· profile: net-off")}</span></span>
+        <span style="color:${p.muted};">Shipwright</span>
+        <span><span style="color:${p.text};">AGENTS.md detected</span> <span style="color:${p.secondary};">${g("· 3 ready tickets · run ")}</span><b style="color:${p.accent};">/workflow</b></span>
+      </div>
+      <div style="margin-top:4px;">
+        <div style="color:${p.muted}; font-size:11px; font-weight:700; letter-spacing:0.08em; margin-bottom:6px;">RECENT SESSIONS</div>
+        ${[
+          ["1", "build · T-04", "Harness read-ledger atomic write", "12m ago · 4 checkpoints"],
+          ["2", "review", "3-axis review on protocol v1 schema", "2h ago · verdict: ship"],
+          ["3", "freeform", "Fix musl static linking in xtask", "yesterday · done ✓"]
+        ].map(([i, stg, desc, ago]) => `
+          <div class="row-lr" style="padding:5px 8px; border-radius:6px; background:${i === "1" ? p.surface : "transparent"};">
+            <div class="row-l">
+              <span style="color:${p.accent}; font-weight:700;">[${i}]</span>
+              <span style="color:${p.accent2}; min-width:105px;">${g(stg)}</span>
+              <span style="color:${p.text};">${esc(desc)}</span>
+            </div>
+            <span style="color:${p.muted}; font-size:12px;">${g(ago)}</span>
+          </div>
+        `).join("")}
+      </div>
+      <div style="color:${p.muted}; font-size:12px; padding-top:4px;">
+        <b style="color:${p.accent};">/workflow</b> Shipwright &nbsp;${g("·")}&nbsp;
+        <b style="color:${p.accent};">@file</b> attach &nbsp;${g("·")}&nbsp;
+        <b style="color:${p.accent};">!cmd</b> local shell &nbsp;${g("·")}&nbsp;
+        <b style="color:${p.accent};">/model</b> switch provider
+      </div>`;
+  }
+
+  if (sc === "coding") {
+    const spin = ["⠋","⠙","⠹","⠸","⠼","⠴"][state.tick % 6];
+    const allLines = [
+      "   Compiling mocha-tools v0.1.0 (/workspace/crates/mocha-tools)",
+      "    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.12s",
+      "     Running unittests src/lib.rs (target/debug/deps/mocha_tools-8a2f)",
+      "test write::tests::creates_brand_new_file_without_prior_read ... ok",
+      "test write::tests::refuses_existing_target_without_mutation ... ok",
+      "test write::tests::rejects_stale_observation_after_external_edit ... ok"
+    ];
+    const count = state.animating ? Math.min(allLines.length, 3 + (Math.floor(state.tick / 3) % 4)) : allLines.length;
+    return `
+      ${userBlock(p, "Implement atomic O_EXCL new-file creation in write tool & add stale-hash guard", "14:22")}
+      <div style="color:${p.muted}; font-style:italic; font-size:12.2px; padding-left:4px;">
+        <span style="color:${p.accent2};">${g("◌")}</span> Thinking (medium · 1.2s) — Read ledger tracks canonical path + blake3 hash; brand-new targets bypass prior read via O_CREAT|O_EXCL…
+      </div>
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        ${toolRow(p, "✓", p.green, "read", "crates/mocha-tools/src/write.rs (lines 1-142)", "3ms · ledger#14")}
+        ${toolRow(p, "✓", p.green, "edit", "crates/mocha-tools/src/write.rs", "+31 -8 · cp-03 · 11ms")}
+        <div style="margin-left:14px; border-left:2px solid ${p.hairline}; overflow:hidden;">
+          <div class="diff-line" style="background:${p.redBg}; color:${p.red};">- let mut f = File::create(&amp;canonical)?;</div>
+          <div class="diff-line" style="background:${p.greenBg}; color:${p.green};">+ let mut f = OpenOptions::new().write(true).create_new(true).open(&amp;canonical)?;</div>
+          <div class="diff-line" style="background:${p.greenBg}; color:${p.green};">+ f.sync_all()?; sync_parent_dir(&amp;canonical)?;</div>
+        </div>
+      </div>
+      <div>
+        ${toolRow(p, state.animating ? spin : "⠸", p.accent, "bash", "cargo test -p mocha-tools -- --nocapture", "live · 1.8s · net-off")}
+        <div class="code-well" style="background:${p.well}; border-left:2px solid ${p.accent}; margin-top:4px; margin-left:8px;">
+          ${allLines.slice(0, count).map(ln =>
+            `<div style="color:${ln.endsWith("... ok") ? p.green : p.secondary};">${esc(ln)}</div>`
+          ).join("")}
+        </div>
+      </div>
+      <div style="color:${p.text}; padding:2px 4px;">
+        Updated <b style="color:${p.accent};">write.rs</b> to create brand-new targets atomically via <span style="color:${p.cyan};">create_new(true)</span> + parent-dir fsync. Existing targets remain protected by canonical path, inode, and blake3 hash verification in the harness read ledger.
+      </div>
+      <div class="row-lr" style="background:${p.greenBg}; padding:5px 10px; border-radius:5px;">
+        <div class="row-l">
+          <span class="badge" style="color:${p.badgeFg}; background:${p.green};">EVIDENCE</span>
+          <span style="color:${p.green};">18 passed · 0 failed · write.rs sha:9f4c2b · durable fsync 6ms</span>
+        </div>
+        <span style="color:${p.muted}; font-size:11.5px;">ev#09 · 1.8s</span>
+      </div>`;
+  }
+
+  if (sc === "shipwright") {
+    return `
+      ${userBlock(p, "/build T-04", "shipwright")}
+      <div style="padding:2px 4px;">
+        <span style="color:${p.accent}; font-weight:700;">${g("◈")}</span>
+        <span style="color:${p.secondary};"> Shipwright Stage: </span>
+        <b style="color:${p.accent};">build</b>
+        <span style="color:${p.muted};"> ${g("·")} Bound Ticket: </span>
+        <b style="color:${p.text};">T-04 Harness Read Ledger &amp; Flat Tools</b>
+      </div>
+      <div style="background:${p.surface}; border:1px solid ${p.hairline}; border-radius:8px; padding:10px 12px;">
+        <div style="color:${p.muted}; font-size:11px; font-weight:700; letter-spacing:0.06em; margin-bottom:6px;">DONE-WHEN CHECKLIST (docs/tickets/M1/04-read-ledger.md)</div>
+        ${[
+          ["✓", p.green, "Red test written first at mocha-tools seam", "ev#05"],
+          ["✓", p.green, "Brand-new file write works in 1 call (O_EXCL)", "ev#07"],
+          ["✓", p.green, "Stale hash edit refuses with reread hint", "ev#08"],
+          ["⚠", p.amber, "Full workspace checks pass AFTER final edit", "pending"]
+        ].map(([m, col, txt, ev]) => `
+          <div class="row-lr" style="padding:3px 0;">
+            <span><b style="color:${col};">${g(m)}</b> <span style="color:${m === "⚠" ? p.text : p.secondary};">${esc(txt)}</span></span>
+            <span style="color:${m === "⚠" ? p.amber : p.muted}; font-size:12px;">${ev}</span>
+          </div>
+        `).join("")}
+      </div>
+      ${toolRow(p, "✓", p.green, "edit", "crates/mocha-tools/src/edit.rs (refactor whitespace hint)", "+6 -3 · cp-04 · 9ms")}
+      <div style="background:${p.amberBg}; border-left:3px solid ${p.amber}; padding:9px 12px; border-radius:4px;">
+        <div style="margin-bottom:4px;">
+          <span class="badge" style="color:${p.badgeFg}; background:${p.amber};">DONE GATE HELD</span>
+          <b style="color:${p.amber}; margin-left:8px;">done · not verified</b>
+        </div>
+        <div style="color:${p.secondary}; font-size:12.5px;">
+          1 workspace edit occurred after last passing check (<span style="color:${p.text};">ev#08</span>). Mocha refuses to mark <b style="color:${p.text};">T-04</b> complete until <b style="color:${p.text};">cargo test --workspace</b> records fresh passing evidence.
+        </div>
+      </div>`;
+  }
+
+  if (sc === "approval") {
+    return `
+      ${userBlock(p, "/ship", "shipwright · irreversible gate")}
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        ${toolRow(p, "✓", p.green, "bash", "cargo test --workspace && git status --short", "42 passed · 2.3s · ev#12")}
+        ${toolRow(p, "✓", p.green, "bash", "git diff --stat main..HEAD", "3 files, +129 -16 · ev#13")}
+      </div>
+      <div style="background:${p.amberBg}; border:1px solid ${p.amber}; border-radius:6px; padding:8px 12px; font-size:12.5px;">
+        <span class="badge" style="color:${p.badgeFg}; background:${p.amber};">SESSION TAINTED</span>
+        <span style="color:${p.text}; margin-left:8px;">Untrusted external file/tool content entered in turn 2 — outbound actions elevated to Ask across all modes (FR-015).</span>
+      </div>
+      <div style="color:${p.text}; padding:4px;">
+        Branch <b style="color:${p.accent};">feat/t04-read-ledger</b> has 2 clean commits and verified tests (<span style="color:${p.green};">ev#12</span>). Even in <b style="color:${p.green};">auto</b> mode, <b style="color:${p.accent};">/ship</b> requires explicit human confirmation in the dock before pushing to remote.
+      </div>`;
+  }
+
+  if (sc === "diff") {
+    const files = [
+      { name: "ledger.rs", stat: "+48 -12", hunk: "@@ -84,7 +84,11 @@ impl ReadLedger {", lines: [
+        ["84", " ", "pub fn verify_fresh(&self, path: &CanonicalPath) -> Result<(), LedgerErr> {"],
+        ["85", " ", "    let entry = self.entries.get(path).ok_or(LedgerErr::UnreadTarget)?;"],
+        ["86", "-", "    if entry.mtime != fs::metadata(path)?.modified()? {"],
+        ["86", "+", "    let meta = fs::metadata(path)?;"],
+        ["87", "+", "    let current_hash = blake3_file(path)?;"],
+        ["88", "+", "    if entry.ino != meta.ino() || entry.hash != current_hash {"],
+        ["89", "+", "        return Err(LedgerErr::StaleObservation { reread_hint: true });"],
+        ["90", " ", "    }"],
+        ["91", " ", "    Ok(())"],
+        ["92", " ", "}"]
+      ]},
+      { name: "edit.rs", stat: "+19 -4", hunk: "@@ -41,5 +41,8 @@ pub fn apply_exact_edit(", lines: [
+        ["41", " ", "let matches: Vec<_> = source.match_indices(&req.old_text).collect();"],
+        ["42", "-", "if matches.len() != 1 { return Err(EditErr::Ambiguous); }"],
+        ["42", "+", "if matches.is_empty() {"],
+        ["43", "+", "    let hint = closest_whitespace_hint(source, &req.old_text);"],
+        ["44", "+", "    return Err(EditErr::NotFound { closest_hint: hint });"],
+        ["45", "+", "}"],
+        ["46", "+", "if matches.len() > 1 && !req.replace_all { return Err(EditErr::Ambiguous); }"]
+      ]},
+      { name: "tests.rs", stat: "+62 -0", hunk: "@@ -1,0 +1,8 @@", lines: [
+        ["1", "+", "#[test]"],
+        ["2", "+", "fn rejects_stale_observation_after_external_edit() {"],
+        ["3", "+", "    let mut ledger = ReadLedger::new();"],
+        ["4", "+", "    ledger.record_read(&path, &meta_v1, hash_v1);"],
+        ["5", "+", "    fs::write(&path, b\"external mutation\").unwrap();"],
+        ["6", "+", "    assert!(matches!(ledger.verify_fresh(&path), Err(LedgerErr::StaleObservation { .. })));"],
+        ["7", "+", "}"]
+      ]}
+    ];
+    const cur = files[state.diffFile % files.length];
+    return `
+      <div class="row-lr" style="background:${p.surface}; padding:7px 12px; border-radius:6px;">
+        <div class="row-l">
+          <span class="badge" style="color:${p.badgeFg}; background:${p.accent};">DIFF VIEWER</span>
+          <b style="color:${p.text};">3 files changed</b>
+          <b style="color:${p.green};">+129</b>
+          <b style="color:${p.red};">-16</b>
+        </div>
+        <span style="color:${p.muted}; font-size:11.5px;">j/k scroll · Tab file · c copy · Esc close</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        ${files.map((f, i) => `
+          <button class="dock-btn" data-difffile="${i}" style="background:${i === state.diffFile ? p.accentBg : p.surface}; color:${i === state.diffFile ? p.accent : p.muted}; border-color:${i === state.diffFile ? p.accent : p.hairline};">
+            [${i+1}] ${f.name} <span style="opacity:0.75;">${f.stat}</span>
+          </button>
+        `).join("")}
+      </div>
+      <div style="background:${p.cyanBg}; color:${p.cyan}; padding:4px 10px; border-radius:4px; font-size:12px;">${esc(cur.hunk)}</div>
+      <div style="border-left:2px solid ${p.hairline};">
+        ${cur.lines.map(([ln, s, code]) => {
+          const bg = s === "+" ? p.greenBg : s === "-" ? p.redBg : "transparent";
+          const fg = s === "+" ? p.green : s === "-" ? p.red : p.text;
+          return `<div class="diff-line" style="background:${bg}; color:${fg};"><span style="color:${p.muted}; display:inline-block; width:34px;">${ln}</span><b style="display:inline-block; width:18px;">${s}</b>${esc(code)}</div>`;
+        }).join("")}
+      </div>`;
+  }
+
+  if (sc === "ergonomics") {
+    return `
+      <div>
+        <div class="row-lr" style="background:${p.surface}; padding:6px 10px; border-left:3px solid ${p.cyan};">
+          <div class="row-l">
+            <span class="badge" style="color:${p.badgeFg}; background:${p.cyan};">! USER SHELL</span>
+            <b style="color:${p.text};">git status --short</b>
+          </div>
+          <span style="color:${p.muted}; font-size:11.5px;">user-initiated · exit 0 · 14ms</span>
+        </div>
+        <div class="code-well" style="background:${p.well}; margin-top:2px;">
+          <div style="color:${p.amber};"> M crates/mocha-tools/src/write.rs</div>
+          <div style="color:${p.green};"> A crates/mocha-tools/src/ledger.rs</div>
+        </div>
+      </div>
+      ${userBlock(p, "Check @docs/contracts/tools-and-policy.md against @crates/mocha-tools/src/write.rs", "14:26")}
+      <div class="row-lr" style="background:${p.elevated}; padding:6px 10px; border-radius:6px; border:1px solid ${p.hairline};">
+        <div class="row-l">
+          <span class="badge" style="color:${p.badgeFg}; background:${p.accent2};">QUEUED 1/16</span>
+          <span style="color:${p.text};">"After that, run /review on the full diff"</span>
+        </div>
+        <span style="color:${p.muted}; font-size:11.5px;">[Ctrl+X cancel]</span>
+      </div>
+      <div style="border:1px solid ${p.accent}; border-radius:8px; overflow:hidden; background:${p.surface}; max-width:560px;">
+        <div style="padding:5px 10px; background:${p.accentBg}; color:${p.accent}; font-size:11.5px; font-weight:700;">
+          @ Workspace Files (respects .gitignore · backed by ignore)
+        </div>
+        ${[
+          [true, "docs/contracts/tools-and-policy.md", "11.4 KiB"],
+          [false, "crates/mocha-tools/src/write.rs", "4.8 KiB"],
+          [false, "crates/mocha-tools/src/ledger.rs", "6.2 KiB"],
+          [false, "docs/slices/SLICE-004/spec.md", "3.9 KiB"]
+        ].map(([sel, fpath, sz]) => `
+          <div class="row-lr" style="padding:5px 10px; background:${sel ? p.elevated : "transparent"};">
+            <span style="color:${sel ? p.accent : p.text}; font-weight:${sel ? 700 : 400};">${sel ? g("▸ ") : "  "}${esc(fpath)}</span>
+            <span style="color:${p.muted}; font-size:11.5px;">${sz}</span>
+          </div>
+        `).join("")}
+      </div>`;
+  }
+
+  // Rewind Preview
+  return `
+    <div style="color:${p.text}; font-weight:700;">
+      <span style="color:${p.accent};">${g("◆")}</span> Checkpoint Timeline — Shadow Git Recovery <span style="color:${p.muted}; font-weight:400;">(user Git refs &amp; index untouched)</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:5px;">
+      ${[
+        [true, "cp-03", "14:22", "Before edit crates/mocha-tools/src/write.rs", "3 covered files"],
+        [false, "cp-02", "14:15", "After red test baseline (T-04)", "2 covered files"],
+        [false, "cp-01", "14:04", "Session start clean snapshot", "0 deltas"]
+      ].map(([sel, id, ts, desc, cov]) => `
+        <div class="row-lr" style="padding:7px 10px; border-radius:6px; background:${sel ? p.accentBg : p.surface}; border-left:3px solid ${sel ? p.accent : "transparent"};">
+          <div class="row-l">
+            <b style="color:${sel ? p.accent : p.secondary};">${sel ? g("▸ ") : "  "}${id}</b>
+            <span style="color:${p.muted};">${ts}</span>
+            <span style="color:${p.text}; font-weight:${sel ? 600 : 400};">${esc(desc)}</span>
+          </div>
+          <span style="color:${p.muted}; font-size:12px;">${cov}</span>
+        </div>
+      `).join("")}
+    </div>
+    <div style="background:${p.surface}; border:1px solid ${p.hairline}; border-radius:8px; padding:10px 12px; font-size:12.3px; display:flex; flex-direction:column; gap:5px;">
+      <div style="color:${p.muted}; font-size:11px; font-weight:700; letter-spacing:0.06em;">RECOVERY COVERAGE HONESTY (FR-014)</div>
+      <div style="color:${p.green};">${g("✓")} Covered: write.rs, ledger.rs, edit.rs (atomic workspace restore)</div>
+      <div style="color:${p.amber};">${g("○")} Excluded: .env, target/, gitignored files (never copied to shadow repo)</div>
+      <div style="color:${p.muted};">${g("○")} External: Remote API / git push effects are never undone by local rewind</div>
+    </div>`;
+}
+
+function buildRailHTML(p) {
+  const c = state.concept;
+  const wrapStyle = c === "velvet"
+    ? `background:${p.surface}; border:1px solid ${p.hairline}; border-radius:10px; padding:9px 11px;`
+    : c === "carbon"
+    ? `border:1px solid ${p.hairline}; padding:8px 10px; background:${p.canvas};`
+    : `padding:4px 0 8px; border-bottom:1px solid ${p.hairline};`;
+
+  const hdr = (t, r) => `
+    <div class="row-lr" style="margin-bottom:6px;">
+      <span style="color:${c === "espresso" ? p.muted : p.accent2}; font-weight:700; font-size:11px; letter-spacing:0.08em;">${t.toUpperCase()}</span>
+      <span style="color:${p.muted}; font-size:11px;">${r}</span>
+    </div>`;
+
+  const gateHtml = state.scene === "shipwright"
+    ? `<span class="badge" style="color:${p.amber}; background:${p.amberBg};">${g("⚠ not verified")}</span>`
+    : `<span class="badge" style="color:${p.green}; background:${p.greenBg};">${g("✓ tests passing")}</span>`;
+
+  return `
+    <div style="${wrapStyle}">
+      ${hdr("Workflow", "FR-025")}
+      <div style="display:grid; grid-template-columns:62px 1fr; gap:4px;">
+        <span style="color:${p.muted};">Stage</span><span><b style="color:${p.accent};">build</b> <span style="color:${p.secondary};">(auto)</span></span>
+        <span style="color:${p.muted};">Ticket</span><span><b style="color:${p.text};">T-04</b> <span style="color:${p.secondary};">Read ledger</span></span>
+        <span style="color:${p.muted};">Gate</span><span>${gateHtml}</span>
+      </div>
+    </div>
+    <div style="${wrapStyle}">
+      ${hdr("Tasks", "3/4")}
+      ${[
+        ["✓", p.green, "Failing stale-edit test"],
+        ["✓", p.green, "Canonical path ledger"],
+        ["●", p.accent, "Atomic write O_EXCL"],
+        ["○", p.muted, "Verify workspace suite"]
+      ].map(([m, col, lbl]) => `
+        <div style="padding:2px 0; color:${m === "●" ? p.text : p.secondary};">
+          <b style="color:${col};">${g(m)}</b> ${esc(lbl)}
+        </div>
+      `).join("")}
+    </div>
+    <div style="${wrapStyle}">
+      ${hdr("Changed", "3 files")}
+      ${[
+        ["engine/ledger.rs", "+48", "-12"],
+        ["tools/edit.rs", "+19", "-4"],
+        ["tools/tests.rs", "+62", "-0"]
+      ].map(([f, pl, mn]) => `
+        <div class="row-lr" style="padding:2px 0;">
+          <span style="color:${p.secondary};">${esc(f)}</span>
+          <span><span style="color:${p.green};">${pl}</span> <span style="color:${p.red};">${mn}</span></span>
+        </div>
+      `).join("")}
+    </div>
+    <div style="${wrapStyle}">
+      ${hdr("Checkpoints", "Ctrl+Z")}
+      <div style="color:${p.text};"><b style="color:${p.accent};">${g("◆")} cp-03</b> <span style="color:${p.secondary};">pre-edit ledger</span></div>
+      <div style="color:${p.muted};">${g("◇")} cp-02 red test baseline</div>
+      <div style="margin-top:5px; color:${p.muted};">Sandbox <span style="color:${p.cyan};">net-off</span> · <span style="color:${p.green};">trusted</span></div>
+    </div>`;
+}
+
+function buildDockOrPourHTML(p) {
+  const c = state.concept;
+
+  if (state.scene === "approval") {
+    const opts = [
+      ["Y", "Approve once"],
+      ["S", "Session grant"],
+      ["D", "Inspect diff"],
+      ["N", "Deny"]
+    ];
+    const rounded = c === "velvet" || c === "espresso";
+    return `
+      <div class="tui-pour" style="margin:${rounded ? "0 18px 8px" : "0"}; border:${rounded ? `1px solid ${p.amber}` : "none"}; border-top:1px solid ${p.amber}; border-radius:${rounded ? "10px" : "0"}; background:${p.elevated}; overflow:hidden;">
+        <div class="row-lr" style="background:${p.amberBg}; padding:6px 14px;">
+          <div class="row-l">
+            <span class="badge" style="color:${p.badgeFg}; background:${p.amber};">${g("⚠ APPROVAL REQUIRED")}</span>
+            <b style="color:${p.amber};">/ship irreversible action</b>
+            <span style="color:${p.text};">· tainted session · network-on push</span>
+          </div>
+          <span style="color:${p.amber}; font-size:11.5px;">Esc deny</span>
+        </div>
+        <div style="padding:8px 14px; display:flex; flex-direction:column; gap:8px;">
+          <div>
+            <span style="color:${p.muted};">Command: </span>
+            <b style="color:${p.text};">git push -u origin feat/t04-read-ledger</b>
+            <span style="color:${p.muted}; margin-left:14px;">Dest: </span>
+            <span style="color:${p.cyan};">github.com/Fchery87/mocha</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            ${opts.map(([k, lbl], idx) => {
+              const sel = idx === state.dockChoice;
+              return `<button class="dock-btn ${sel ? "selected" : ""}" data-dock="${idx}" style="background:${sel ? p.amber : p.surface}; color:${sel ? p.badgeFg : p.text}; border-color:${sel ? p.amber : p.hairline}; font-weight:${sel ? 700 : 500};">[${k}] ${lbl}</button>`;
+            }).join("")}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (state.scene === "rewind") {
+    const scopes = ["[1] Code + Chat", "[2] Code only", "[3] Chat only"];
+    const rounded = c === "velvet" || c === "espresso";
+    return `
+      <div class="tui-pour" style="margin:${rounded ? "0 18px 8px" : "0"}; border:${rounded ? `1px solid ${p.accent}` : "none"}; border-top:1px solid ${p.accent}; border-radius:${rounded ? "8px" : "0"}; background:${p.elevated}; padding:8px 14px;">
+        <div class="row-lr">
+          <div class="row-l" style="flex-wrap:wrap;">
+            <span class="badge" style="color:${p.badgeFg}; background:${p.accent};">${g("◆ REWIND PREVIEW")}</span>
+            <b style="color:${p.text};">Restore to cp-03 (14:22)?</b>
+            ${scopes.map((lbl, idx) => {
+              const sel = idx === state.rewindScope;
+              return `<button class="dock-btn ${sel ? "selected" : ""}" data-rewind="${idx}" style="background:${sel ? p.accent : p.surface}; color:${sel ? p.badgeFg : p.text}; border-color:${sel ? p.accent : p.hairline};">${lbl}</button>`;
+            }).join("")}
+          </div>
+          <span style="color:${p.muted}; font-size:11.5px;">Enter confirm · Esc cancel</span>
+        </div>
+      </div>`;
+  }
+
+  if (state.scene === "coding") {
+    const waves = ["∙∘●∘∙··", "·∙∘●∘∙·", "··∙∘●∘∙", "···∙∘●∘", "∘···∙∘●", "●∘···∙∘"];
+    const wv = g(state.animating ? waves[state.tick % waves.length] : waves[0]);
+    const sec = state.animating ? (1.8 + (state.tick % 25) * 0.1).toFixed(1) : "1.8";
+    return `
+      <div class="tui-pour" style="padding:5px 18px; background:${p.canvas}; font-size:12.2px;">
+        <div class="row-lr">
+          <div class="row-l">
+            <span style="color:${p.accent}; font-weight:700;">${wv}</span>
+            <span style="color:${p.secondary};">Running</span>
+            <b style="color:${p.text};">cargo test -p mocha-tools</b>
+            <span style="color:${p.muted};">· ${sec}s · honest activity</span>
+          </div>
+          <span style="color:${p.muted}; font-size:11.5px;">Esc interrupt · Tab queue · Ctrl+⏎ interject</span>
+        </div>
+      </div>`;
+  }
+
+  return "";
+}
+
+function buildComposerHTML(p) {
+  const c = state.concept;
+  const prompts = {
+    welcome: "Ask Mocha anything, or type /workflow to start Shipwright…",
+    coding: "Queue a follow-up (Tab) or interject (Ctrl+Enter)…",
+    shipwright: "Run cargo test --workspace to clear the T-04 done gate",
+    approval: "Waiting on dock confirmation above (y / s / d / n)…",
+    diff: "Viewing diff overlay · Esc to return to composer",
+    ergonomics: "Check @docs/contracts/tools",
+    rewind: "Select rewind scope above (1 / 2 / 3) or Esc to cancel"
+  };
+  const txt = prompts[state.scene];
+  const isTyping = state.scene === "ergonomics" || state.scene === "shipwright";
+  const cursor = `<span class="blink" style="color:${p.accent};">█</span>`;
+
+  if (c === "espresso") {
+    return `
+      <div class="tui-composer" style="padding:6px 18px 14px; background:${p.canvas};">
+        <div style="border:1px solid ${state.scene === "ergonomics" ? p.accent : p.hairline}; border-radius:11px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.28);">
+          <div style="background:${p.surface}; padding:10px 14px;">
+            <span style="color:${p.accent}; font-weight:700; margin-right:6px;">${g("❯")}</span>
+            <span style="color:${isTyping ? p.text : p.muted};">${esc(txt)}${cursor}</span>
+          </div>
+          <div class="row-lr" style="background:${p.elevated}; padding:6px 14px; font-size:11.5px; color:${p.secondary}; border-top:1px solid ${p.hairline};">
+            <div class="row-l">
+              <span style="color:${p.accent}; font-weight:700;">${g("◈ build · T-04")}</span>
+              <span style="color:${p.green};">auto</span>
+              <span style="color:${p.cyan};">sandbox:net-off</span>
+              <span style="color:${p.muted};">sonnet-4 [med]</span>
+            </div>
+            <span style="color:${p.muted};">@file · !sh · ^G editor · ^Z cp</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  if (c === "carbon") {
+    return `
+      <div class="tui-composer" style="border-top:2px solid ${state.scene === "ergonomics" ? p.accent : p.hairline}; background:${p.elevated}; padding:8px 14px;">
+        <div class="row-lr">
+          <div class="row-l">
+            <span class="badge" style="color:${p.badgeFg}; background:${p.accent};">${g("CMD ▸")}</span>
+            <span style="color:${isTyping ? p.text : p.muted};">${esc(txt)}${cursor}</span>
+          </div>
+          <span style="color:${p.muted}; font-size:11px;">[ENTER] SEND  [TAB] QUEUE  [^G] $EDITOR</span>
+        </div>
+      </div>
+      <div class="tui-footer" style="background:${p.well}; padding:5px 14px; font-size:11px; color:${p.muted};">
+        <div class="row-lr">
+          <span>THINK:MED │ CACHE:84% │ LEDGER:14 FILES │ CP:3 │ ^T SEARCH</span>
+          <span>ESC CANCEL │ ^C×2 EXIT</span>
+        </div>
+      </div>`;
+  }
+
+  // Velvet Noir — Floating Rounded Composer with Unified Chrome
+  return `
+    <div class="tui-composer" style="padding:6px 18px 14px; background:${p.canvas};">
+      <div style="border:1px solid ${state.scene === "ergonomics" ? p.accent2 : p.hairline}; border-radius:11px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,0.22);">
+        <div style="background:${p.surface}; padding:10px 14px;">
+          <span style="color:${p.accent}; font-weight:700; margin-right:6px;">${g("❯")}</span>
+          <span style="color:${isTyping ? p.text : p.muted};">${esc(txt)}${cursor}</span>
+        </div>
+        <div class="row-lr" style="background:${p.elevated}; padding:6px 14px; font-size:11.5px; color:${p.secondary}; border-top:1px solid ${p.hairline};">
+          <div class="row-l">
+            <span style="color:${p.accent}; font-weight:700;">${g("◈ build · T-04")}</span>
+            <span style="color:${p.green};">auto</span>
+            <span style="color:${p.cyan};">net-off</span>
+            <span style="color:${p.muted};">sonnet-4 [med]</span>
+          </div>
+          <span style="color:${p.muted};">@file · !sh · ^G editor · ^Z rewind</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderDetails() {
+  const grid = document.getElementById("detailsGrid");
+  grid.innerHTML = Object.entries(PALETTES).map(([id, cfg]) => {
+    const d = state.theme === "light" ? cfg.light : cfg.dark;
+    const isCurrent = state.concept === id;
+    const swatches = [
+      ["Canvas", d.canvas], ["Surface", d.surface], ["Accent", d.accent],
+      ["Secondary", d.accent2], ["Pass", d.green], ["Warn", d.amber], ["Err", d.red]
+    ];
+    return `
+      <article class="detail-card" style="${isCurrent ? `border-color:${d.accent};` : ""}">
+        <h3>
+          <span>${cfg.key}. ${cfg.name}</span>
+          <span style="font-family:var(--mono); font-size:11px; color:${d.accent};">${cfg.subtitle}</span>
+        </h3>
+        <ul>${cfg.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+        <div class="palette-row">
+          ${swatches.map(([label, hex]) =>
+            `<span class="chip" data-copy="${hex}" title="Copy ${hex}"><i style="background:${hex};"></i>${label} ${hex}</span>`
+          ).join("")}
+        </div>
+      </article>`;
+  }).join("");
+
+  grid.querySelectorAll("[data-copy]").forEach(el => {
+    el.onclick = () => {
+      navigator.clipboard?.writeText(el.dataset.copy);
+      showToast(`Copied ${el.dataset.copy}`);
+    };
+  });
+}
+
+function render() {
+  const p = pal();
+  const win = document.getElementById("termWindow");
+  const bar = document.getElementById("winBar");
+  const screen = document.getElementById("tuiScreen");
+
+  win.className = `terminal-window size-${state.size} ${state.theme === "no_color" ? "no-color-mode" : ""}`;
+  bar.style.background = p.winBar;
+  bar.style.color = p.muted;
+  bar.style.borderBottomColor = p.hairline;
+
+  const dims = state.size === "narrow" ? "80×24" : state.size === "standard" ? "120×34" : "152×40";
+  document.getElementById("winMetrics").textContent = `${dims} · ${state.theme} · ${PALETTES[state.concept].name}`;
+
+  const railVisible = state.rail && state.size === "wide" && state.scene !== "diff";
+  const railBg = state.concept === "velvet" ? p.canvas : p.surface;
+  const railBorder = state.concept === "velvet" ? "none" : `1px solid ${p.hairline}`;
+
+  screen.style.background = p.canvas;
+  screen.style.color = p.text;
+  screen.innerHTML = `
+    ${buildHeaderHTML(p)}
+    <div class="tui-body">
+      <div class="tui-main">${buildMainHTML(p)}</div>
+      <aside class="tui-rail ${railVisible ? "" : "hidden"}" style="background:${railBg}; border-left:${railBorder};">
+        ${buildRailHTML(p)}
+      </aside>
+    </div>
+    ${buildDockOrPourHTML(p)}
+    ${buildComposerHTML(p)}
+    <div class="toast ${state.toast ? "show" : ""}" style="background:${p.accent}; color:${p.badgeFg};">${esc(state.toast)}</div>
+  `;
+
+  // Wire interactive elements inside TUI
+  screen.querySelectorAll("[data-dock]").forEach(btn => {
+    btn.onclick = () => {
+      state.dockChoice = Number(btn.dataset.dock);
+      const labels = ["Approved once — pushing feat/t04-read-ledger…", "Session grant recorded", "Opening /diff overlay…", "Denied — action blocked safely"];
+      if (state.dockChoice === 2) { state.scene = "diff"; renderSceneButtons(); }
+      showToast(labels[state.dockChoice]);
+    };
+  });
+  screen.querySelectorAll("[data-difffile]").forEach(btn => {
+    btn.onclick = () => { state.diffFile = Number(btn.dataset.difffile); render(); };
+  });
+  screen.querySelectorAll("[data-rewind]").forEach(btn => {
+    btn.onclick = () => {
+      state.rewindScope = Number(btn.dataset.rewind);
+      const scopes = ["Code + Chat", "Code only", "Chat only"];
+      showToast(`Rewind scope selected: ${scopes[state.rewindScope]}`);
+    };
+  });
+
+  renderConceptCards();
+  renderDetails();
+}
+
+// Wire toolbar buttons
+document.querySelectorAll("[data-size]").forEach(btn => {
+  btn.onclick = () => {
+    state.size = btn.dataset.size;
+    document.querySelectorAll("[data-size]").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  };
+});
+
+document.querySelectorAll("[data-theme]").forEach(btn => {
+  btn.onclick = () => {
+    state.theme = btn.dataset.theme;
+    document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  };
+});
+
+document.getElementById("railToggle").onclick = (e) => {
+  state.rail = !state.rail;
+  e.target.textContent = `Rail: ${state.rail ? "On" : "Off"}`;
+  e.target.classList.toggle("active", state.rail);
+  render();
+};
+
+document.getElementById("animToggle").onclick = (e) => {
+  state.animating = !state.animating;
+  e.target.textContent = `Stream: ${state.animating ? "Live" : "Paused"}`;
+  e.target.classList.toggle("active", state.animating);
+  render();
+};
+
+// Keyboard navigation
+window.addEventListener("keydown", (e) => {
+  if (e.key === "1") { state.concept = "espresso"; render(); }
+  else if (e.key === "2") { state.concept = "carbon"; render(); }
+  else if (e.key === "3") { state.concept = "velvet"; render(); }
+  else if (e.key === "ArrowRight") {
+    const idx = (SCENES.findIndex(s => s.id === state.scene) + 1) % SCENES.length;
+    state.scene = SCENES[idx].id; renderSceneButtons(); render();
+  }
+  else if (e.key === "ArrowLeft") {
+    const idx = (SCENES.findIndex(s => s.id === state.scene) - 1 + SCENES.length) % SCENES.length;
+    state.scene = SCENES[idx].id; renderSceneButtons(); render();
+  }
+  else if (e.key.toLowerCase() === "t") {
+    const modes = ["dark", "light", "no_color", "ascii"];
+    state.theme = modes[(modes.indexOf(state.theme) + 1) % modes.length];
+    document.querySelectorAll("[data-theme]").forEach(b => b.classList.toggle("active", b.dataset.theme === state.theme));
+    render();
+  }
+  else if (e.key.toLowerCase() === "r") {
+    document.getElementById("railToggle").click();
+  }
+  else if (e.key === " ") {
+    e.preventDefault();
+    document.getElementById("animToggle").click();
+  }
+});
+
+setInterval(() => {
+  if (state.animating && (state.scene === "coding" || state.scene === "welcome")) {
+    state.tick++;
+    render();
+  }
+}, 240);
+
+renderSceneButtons();
+render();
+</script>
+</body>
+</html>

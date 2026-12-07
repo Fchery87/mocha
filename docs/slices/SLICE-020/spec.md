@@ -8,9 +8,9 @@ Status: specified from PRD Revision 6 and contracts; implementation and executio
 
 ## Interfaces and behavior
 
-Build static `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` executables from declared source revision, pinned `rust-toolchain.toml`, `Cargo.lock`, and selected features. Prove static linkage via ELF inspection and run native functional + Linux containment tests on both architectures (cross-compilation alone is not execution proof).
+Build static `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl` executables from declared source revision, pinned `rust-toolchain.toml`, `Cargo.lock`, and selected features. Prove static linkage and binary hardening (PIE, NX, RELRO, stack-protector on C deps such as `tree-sitter`) via ELF inspection, and run native functional + Linux containment tests on both architectures (cross-compilation alone is not execution proof).
 
-Generate SHA-256 checksums, minisign-signed release manifests (version, commit, filenames, byte sizes, hashes, provenance references), dependency/license notices, and verifiable build provenance. Keep CI draft artifact creation strictly separate from maintainer signing and publication authority (zero signing keys in PR workflows). Verify `mocha-code` crate ownership on crates.io before clean-machine `cargo install mocha-code --locked`. Complete `mocha doctor` separates embedded build metadata from independently verified adjacent signatures, reporting terminal/config/model/credential/sandbox/tool/PATH-shadow status honestly with zero secret values.
+Generate SHA-256 checksums, minisign-signed release manifests (version, commit, filenames, byte sizes, hashes, provenance references), dependency/license notices, and **SLSA Build Provenance v1** via SHA-pinned `actions/attest-build-provenance` (verified with `gh attestation verify`). Keep CI draft artifact creation strictly separate from maintainer signing and publication authority (zero signing keys in PR workflows). Verify `mocha-code` crate ownership on crates.io before clean-machine `cargo install mocha-code --locked`. Complete `mocha doctor` separates embedded build metadata from independently verified adjacent signatures, reporting terminal/config/model/credential/sandbox/tool/PATH-shadow status honestly with zero secret values.
 
 ## Acceptance and failure cases
 

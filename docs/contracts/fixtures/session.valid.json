@@ -11,5 +11,107 @@
       "mock": true
     },
     "checksum": "463f08cd"
+  },
+  {
+    "schema_version": 1,
+    "session_id": "session-fixture",
+    "sequence": 2,
+    "timestamp": "2026-12-06T12:00:01Z",
+    "type": "assistant_step",
+    "turn_id": "turn-fixture",
+    "payload": {
+      "step_index": 0,
+      "adapter_family": "anthropic_messages",
+      "model_id": "claude-sonnet-4",
+      "blocks": [
+        {
+          "kind": "reasoning",
+          "text": "Checking file",
+          "opaque_signature": "sig_fixture"
+        },
+        {
+          "kind": "tool_use",
+          "call_id": "call-1",
+          "name": "read",
+          "arguments": {
+            "path": "src/main.rs"
+          }
+        }
+      ]
+    },
+    "checksum": "00000000"
+  },
+  {
+    "schema_version": 1,
+    "session_id": "session-fixture",
+    "sequence": 3,
+    "timestamp": "2026-12-06T12:00:02Z",
+    "type": "context_compacted",
+    "payload": {
+      "handoff": {
+        "goals": [
+          "Implement read ledger"
+        ],
+        "decisions": [],
+        "instruction_refs": [
+          "AGENTS.md"
+        ],
+        "touched_files": [
+          "src/main.rs"
+        ],
+        "open_work": [],
+        "unresolved_operations": [],
+        "grant_refs": [],
+        "evidence_refs": [
+          "ev-1"
+        ]
+      },
+      "source_first_sequence": 1,
+      "source_last_sequence": 2,
+      "evidence_ids": [
+        "ev-1"
+      ],
+      "tainted": true
+    },
+    "checksum": "00000000"
+  },
+  {
+    "schema_version": 1,
+    "session_id": "session-fixture",
+    "sequence": 4,
+    "timestamp": "2026-12-06T12:00:03Z",
+    "type": "operation_reconciled",
+    "payload": {
+      "operation_id": "op-1",
+      "resolution": "verified_absent",
+      "note": "No side effect occurred"
+    },
+    "checksum": "00000000"
+  },
+  {
+    "schema_version": 1,
+    "session_id": "session-fixture",
+    "sequence": 5,
+    "timestamp": "2026-12-06T12:00:04Z",
+    "type": "approval_decided",
+    "payload": {
+      "approval_id": "apr-1",
+      "action_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+      "decision": "approve_once",
+      "reason": "User confirmed"
+    },
+    "checksum": "00000000"
+  },
+  {
+    "schema_version": 1,
+    "session_id": "session-fixture",
+    "sequence": 6,
+    "timestamp": "2026-12-06T12:00:05Z",
+    "type": "session_cleared",
+    "payload": {
+      "reason": "manual_clear",
+      "cleared_before_sequence": 6
+    },
+    "checksum": "00000000"
   }
 ]

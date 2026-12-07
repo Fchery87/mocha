@@ -1,0 +1,15 @@
+# Python bytecode & local caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+
+# Rust build artifacts (populated from Ticket M0/01 onward)
+/target/
+**/*.rs.bk
+
+# Editor & OS artifacts
+.DS_Store
+*.swp
+*.swo
+*~

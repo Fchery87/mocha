@@ -8,9 +8,9 @@ Mocha loads the right `AGENTS.md` / `CLAUDE.md` guidance for touched files, comp
 
 ## Interfaces and behavior
 
-Use [storage/context](../../contracts/storage-and-context.md#context) and [instruction precedence](../../contracts/tools-and-policy.md#trust-and-instructions). Global `~/.mocha/AGENTS.md` precedes project guidance; nearest applicable directory scope refines local instructions; `AGENTS.md` beats `CLAUDE.md` at each level; explicit user instructions retain priority. Limits: 64 KiB per file, 256 KiB combined; report overflow; reject workspace-escaping symlinks; never elevate trust or grants.
+Use [storage/context](../../contracts/storage-and-context.md#context) and [instruction precedence](../../contracts/tools-and-policy.md#trust-and-instructions). Global `~/.mocha/AGENTS.md` and root workspace `AGENTS.md`/`CLAUDE.md` stay in the cached static prefix; newly discovered or reloaded subtree `AGENTS.md`/`CLAUDE.md` files inject as structured reminders at the **turn tail** (folding into the prefix only at compaction) so KV prompt caches never invalidate mid-session. Nearest applicable directory scope refines local instructions; `AGENTS.md` beats `CLAUDE.md` at each level; explicit user instructions retain priority. Limits: 64 KiB per file, 256 KiB combined; report overflow; reject workspace-escaping symlinks; never elevate trust or grants.
 
-Implement threshold compaction (80% of effective capacity after output/reasoning reserves), manual `/compact` (`compact_context`), and `/clear` (`clear_session`), emitting `compaction_status` events and durable `context_compacted` records. Preserve goals, decisions, touched-file state, active guidance, unresolved calls, grants/taint, and evidence references while keeping original history intact. Keep prompt prefix ordering stable across turns to maximize provider prompt-cache hit rates (FR-026). One safe compaction retry is allowed on context-limit error within turn budgets.
+Implement threshold compaction (80% of effective capacity after output/reasoning/vision-tile reserves, cutting strictly on complete turn/tool-exchange boundaries), manual `/compact` (`compact_context`, persisting `context_compacted` with optional `turn_id` when idle), and `/clear` (`clear_session`, persisting `session_cleared`), emitting `compaction_status` and `session_cleared` events. Preserve goals, decisions, touched-file state, active guidance, unresolved calls, grants/taint, and evidence references while keeping original history intact. Keep prompt prefix ordering stable across turns to maximize provider prompt-cache hit rates (FR-026). One safe compaction retry is allowed on context-limit error within turn budgets (deterministically pre-pruning old large tool outputs to spill refs before invoking the summarizer on over-limit retries).
 
 ## Acceptance and failure cases
 
@@ -20,7 +20,7 @@ Implement threshold compaction (80% of effective capacity after output/reasoning
 | 006-A02 | Batch/symlink/oversized guidance | No scope escape; overflow/conflict reports actionable warning rather than silent omission. |
 | 006-A03 | Threshold & manual `/compact` + `/clear` | Handoff preserves goals, grants, taint, pending calls and evidence; `compaction_status` emits cleanly; `/clear` resets model view while retaining durable originals. |
 | 006-A04 | Compaction failure or insufficient capacity | Original history retained, typed failure, no endless retry or silent paid-model switch. |
-| 006-A05 | Prompt-cache prefix stability | Unchanged static system/tool/history prefixes preserve cache breakpoints across multi-turn tool loops. |
+| 006-A05 | Prompt-cache prefix stability | Discovering subtree `AGENTS.md` files mid-session injects at turn tail without mutating cached static system/tool/history prefixes across multi-turn tool loops. |
 | 006-A06 | Missing capacity limits | Interactive request or headless exit 2; estimates labelled distinctly from reported usage. |
 | 006-A07 | Oversized or secret-bearing output | Bounded display and redacted spill reference; no known credential leaks across chunk boundaries. |
 

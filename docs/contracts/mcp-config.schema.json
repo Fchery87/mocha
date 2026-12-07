@@ -53,7 +53,7 @@
               },
               "url": {
                 "type": "string",
-                "pattern": "^https://[^@#]+$",
+                "pattern": "^https://[^/?#@]+(?:/[^?#]*)?$",
                 "maxLength": 4096
               },
               "authProfileRef": {

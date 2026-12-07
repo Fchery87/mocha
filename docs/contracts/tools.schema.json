@@ -29,7 +29,8 @@
           "type": "object",
           "properties": {
             "path": { "type": "string", "minLength": 1, "maxLength": 4096 },
-            "content": { "type": "string", "maxLength": 1048576 }
+            "content": { "type": "string", "maxLength": 1048576 },
+            "mode": { "enum": ["0644", "0755", "0600"] }
           },
           "required": ["path", "content"],
           "additionalProperties": false
@@ -143,7 +144,7 @@
             "cwd": { "type": "string", "minLength": 1, "maxLength": 4096 },
             "timeout_ms": { "type": "integer", "minimum": 1, "maximum": 1800000 },
             "background": { "type": "boolean" },
-            "network_profile": { "enum": ["off", "loopback"] }
+            "network_profile": { "enum": ["off", "loopback", "scoped"] }
           },
           "required": ["command"],
           "additionalProperties": false
@@ -160,7 +161,9 @@
           "type": "object",
           "properties": {
             "job_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
-            "max_bytes": { "type": "integer", "minimum": 1, "maximum": 65536 }
+            "max_bytes": { "type": "integer", "minimum": 1, "maximum": 65536 },
+            "offset": { "type": "integer", "minimum": 0 },
+            "wait_ms": { "type": "integer", "minimum": 0, "maximum": 30000 }
           },
           "required": ["job_id"],
           "additionalProperties": false
@@ -258,11 +261,47 @@
         "arguments": {
           "type": "object",
           "properties": {
-            "url": { "type": "string", "format": "uri", "maxLength": 4096 },
+            "url": { "type": "string", "pattern": "^https://[^/?#@]+(?:/[^#]*)?$", "maxLength": 4096 },
             "max_bytes": { "type": "integer", "minimum": 1024, "maximum": 2097152 },
             "format": { "enum": ["markdown", "text", "raw"] }
           },
           "required": ["url"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "mcp_search" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "query": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "server": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+            "max_results": { "type": "integer", "minimum": 1, "maximum": 50 }
+          },
+          "required": ["query"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "name": { "const": "mcp_call" },
+        "arguments": {
+          "type": "object",
+          "properties": {
+            "server": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+            "tool": { "type": "string", "minLength": 1, "maxLength": 256 },
+            "arguments": { "type": "object" }
+          },
+          "required": ["server", "tool", "arguments"],
           "additionalProperties": false
         }
       },

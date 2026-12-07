@@ -23,7 +23,7 @@
           ]
         },
         "palette": {
-          "const": "volt"
+          "const": "espresso"
         },
         "motion": {
           "enum": [
@@ -42,6 +42,14 @@
             "auto",
             "always",
             "never"
+          ]
+        },
+        "notify": {
+          "enum": [
+            "auto",
+            "bell",
+            "osc9",
+            "off"
           ]
         }
       },

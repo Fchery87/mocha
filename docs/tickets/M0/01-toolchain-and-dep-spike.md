@@ -11,8 +11,9 @@ Stand up the minimal Cargo workspace (`mocha-core`, `mocha-proto`, `mocha-engine
 ## Done when
 
 - [ ] `rust-toolchain.toml` and workspace `Cargo.toml` / `Cargo.lock` resolve cleanly without yanked crates or OpenSSL/libdbus dynamic links.
-- [ ] Dependency compatibility spike verifies pure-Rust `rustls` (`reqwest`), pure-Rust Secret Service backend (`keyring`), `ratatui` + `crossterm`, `tokio`, `landlock` + `seccompiler`, `tree-sitter` + `tree-sitter-bash` under musl, and `insta` dev-dependency.
-- [ ] `cargo build --release --target x86_64-unknown-linux-musl` produces a statically linked ELF binary (verified via `readelf -d` / `ldd` showing no dynamic libc/libssl/libdbus).
+- [ ] Dependency compatibility spike verifies pure-Rust `rustls` (`reqwest` with explicit `webpki-roots` + `SSL_CERT_FILE` support), pure-Rust Secret Service backend (`keyring`), `ratatui` + `crossterm`, `tokio`, `landlock` + `seccompiler`, runtime `tree_sitter::Parser::set_language(&tree_sitter_bash::LANGUAGE.into())` ABI compatibility under musl (not just `cargo check`), and `insta` dev-dependency.
+- [ ] `cargo build --release --target x86_64-unknown-linux-musl` produces a statically linked hardened ELF binary (verified via `readelf -d` / `ldd` showing no dynamic libc/libssl/libdbus, plus PIE/NX/RELRO/stack-protector checks and stripped binary size tracking against ≤ 25 MB).
+- [ ] Allocator comparison (`mallocng` vs `mimalloc` minimal arena) is measured and recorded in `dep-spike.md` against both streaming CPU/resume throughput and M0 idle RSS (≤ 12 MB).
 - [ ] `deny.toml` is configured and `cargo deny check` passes with zero license or advisory violations.
 - [ ] Unhappy path handled: any incompatible crate version, C cross-compile failure, or MSRV mismatch is recorded explicitly in `docs/slices/SLICE-001/evidence/dep-spike.md` rather than silently worked around with dynamic linking.
 - [ ] `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, and `cargo test --workspace` pass.

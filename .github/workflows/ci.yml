@@ -13,15 +13,18 @@ jobs:
     name: Docs, Slice Graph, Permissions & Schemas
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
       - name: Install schema validation dependencies
-        run: python3 -m pip install --quiet jsonschema
+        # Pin exact version; add --require-hashes lockfile in Ticket M0/06 when CI runner is verified.
+        run: python3 -m pip install --quiet "jsonschema==4.23.0"
 
       - name: Check Markdown links, anchors & requirement coverage
         run: python3 scripts/check_docs.py --self-test
@@ -45,7 +48,9 @@ jobs:
     name: Fixed Coding Acceptance Corpus
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          persist-credentials: false
 
       - name: Verify initial candidates fail and reference candidates pass
         run: python3 scripts/check_acceptance_corpus.py

@@ -29,8 +29,12 @@ def rejects(change):
 
 rejects(lambda p: p.update(api="unsupported-api"))
 rejects(lambda p: p.update(apiKey="synthetic-forbidden-value"))
+rejects(lambda p: p.update(Authorization="synthetic-forbidden-value"))
+rejects(lambda p: p.update(API_KEY="synthetic-forbidden-value"))
+rejects(lambda p: p.update(secret="synthetic-forbidden-value"))
 rejects(lambda p: p.update(baseUrl="https://user:synthetic@example.invalid/v1"))
 rejects(lambda p: p["models"][0].update(contextWindow=-1))
 rejects(lambda p: p["models"][0].update(compat={"supportsStore": "false"}))
+rejects(lambda p: p["models"][0].update(compat={"Headers": {}}))
 print("Schema passed: Draft 2020-12, four providers/61 entries, API overrides, "
-      "loadable missing limits, and five invalid-configuration cases rejected.")
+      "loadable missing limits, and nine invalid-configuration cases rejected.")

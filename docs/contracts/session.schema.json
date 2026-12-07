@@ -33,6 +33,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -77,6 +81,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -122,6 +130,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -167,6 +179,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -212,6 +228,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -257,6 +277,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -302,6 +326,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -346,6 +374,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -390,6 +422,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -434,6 +470,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -478,6 +518,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -522,6 +566,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -531,8 +579,7 @@
         "timestamp",
         "type",
         "payload",
-        "checksum",
-        "turn_id"
+        "checksum"
       ],
       "additionalProperties": false
     },
@@ -567,6 +614,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -611,6 +662,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -655,6 +710,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -699,6 +758,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -743,6 +806,10 @@
         "checksum": {
           "type": "string",
           "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -783,6 +850,443 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/record_workflow_changed"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "assistant_step"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_assistant_step"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum",
+        "turn_id"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "operation_reconciled"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_operation_reconciled"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "approval_decided"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_approval_decided"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "policy_denied"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_policy_denied"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "user_shell_executed"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_user_shell_executed"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "session_cleared"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_session_cleared"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "thinking_level_changed"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_thinking_level_changed"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "usage_recorded"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_usage_recorded"
+        },
+        "checksum": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "session_id",
+        "sequence",
+        "timestamp",
+        "type",
+        "payload",
+        "checksum"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "type": {
+          "const": "todo_updated"
+        },
+        "turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/record_todo_updated"
         },
         "checksum": {
           "type": "string",

@@ -12,7 +12,7 @@
     },
     "resource": {
       "type": "string",
-      "pattern": "^https://[^@#]+$"
+      "pattern": "^https://[^/?#@]+(?:/[^?#]*)?$"
     },
     "method": {
       "enum": [
@@ -30,7 +30,7 @@
     },
     "issuer": {
       "type": "string",
-      "pattern": "^https://[^@#]+$"
+      "pattern": "^https://[^/?#@]+(?:/[^?#]*)?$"
     },
     "client_id": {
       "type": "string",

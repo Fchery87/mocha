@@ -525,6 +525,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_prompt_accepted"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -568,6 +572,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_text_delta"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -611,6 +619,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_tool_requested"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -654,6 +666,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_approval_required"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -697,6 +713,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_question_required"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -740,6 +760,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_tool_started"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -783,6 +807,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_tool_result"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -826,6 +854,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_evidence"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -869,6 +901,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_persistence_error"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -912,6 +948,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_queue_changed"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -954,6 +994,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_model_changed"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -996,6 +1040,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_mode_changed"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -1038,6 +1086,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_rewind_preview"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -1080,6 +1132,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_turn_finished"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -1133,7 +1189,16 @@
                   "select_model",
                   "set_mode",
                   "preview_rewind",
-                  "rewind"
+                  "rewind",
+                  "compact_context",
+                  "clear_session",
+                  "get_diff",
+                  "set_thinking_level",
+                  "set_workflow_stage",
+                  "reconcile_operation",
+                  "run_user_shell",
+                  "get_workflow_status",
+                  "get_session_events"
                 ]
               },
               "uniqueItems": true,
@@ -1311,7 +1376,7 @@
               "pattern": "^[A-Za-z0-9_-]{1,80}$"
             },
             "read_only": {
-              "const": true
+              "type": "boolean"
             },
             "durable_sequence": {
               "type": "integer",
@@ -1863,6 +1928,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_taint_changed"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -1905,6 +1974,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_rewind_result"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2331,6 +2404,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_tool_output_delta"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2374,6 +2451,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_thinking_delta"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2417,6 +2498,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_usage_updated"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2460,6 +2545,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_compaction_status"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2502,6 +2591,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_checkpoint_created"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2544,6 +2637,10 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_todo_updated"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
         }
       },
       "required": [
@@ -2586,6 +2683,578 @@
         },
         "payload": {
           "$ref": "payloads.schema.json#/$defs/event_workflow_changed"
+        },
+        "parent_turn_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "session_id",
+        "sequence",
+        "durable_sequence",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "reconcile_operation"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "params": {
+          "$ref": "payloads.schema.json#/$defs/method_reconcile_operation"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_id",
+        "method",
+        "session_id",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "request_accepted"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "reconcile_operation"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "operation_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "resolution": {
+              "enum": [
+                "verified_applied",
+                "verified_absent",
+                "acknowledged_unknown_continue",
+                "authorized_retry"
+              ]
+            }
+          },
+          "required": [
+            "session_id",
+            "operation_id",
+            "resolution"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "request_id",
+        "method",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "run_user_shell"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "params": {
+          "$ref": "payloads.schema.json#/$defs/method_run_user_shell"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_id",
+        "method",
+        "session_id",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "request_accepted"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "run_user_shell"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "shell_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            }
+          },
+          "required": [
+            "session_id",
+            "shell_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "request_id",
+        "method",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "get_workflow_status"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "params": {
+          "$ref": "payloads.schema.json#/$defs/method_get_workflow_status"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_id",
+        "method",
+        "session_id",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "request_accepted"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "get_workflow_status"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "stage": {
+              "enum": [
+                "none",
+                "context",
+                "sharpen",
+                "spec",
+                "tickets",
+                "build",
+                "verify",
+                "review",
+                "ship",
+                "learn",
+                "retro",
+                "debug",
+                "vet",
+                "decide",
+                "handoff"
+              ]
+            },
+            "gate_status": {
+              "enum": [
+                "not_applicable",
+                "unverified",
+                "passing",
+                "failing"
+              ]
+            },
+            "recommended_next_stage": {
+              "enum": [
+                "none",
+                "context",
+                "sharpen",
+                "spec",
+                "tickets",
+                "build",
+                "verify",
+                "review",
+                "ship",
+                "learn",
+                "retro",
+                "debug",
+                "vet",
+                "decide",
+                "handoff"
+              ]
+            },
+            "agents_md_detected": {
+              "type": "boolean"
+            },
+            "ticket_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "ticket_title": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 4096
+            }
+          },
+          "required": [
+            "session_id",
+            "stage",
+            "gate_status",
+            "agents_md_detected"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "request_id",
+        "method",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "get_session_events"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "params": {
+          "$ref": "payloads.schema.json#/$defs/method_get_session_events"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "request_id",
+        "method",
+        "session_id",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "request_accepted"
+        },
+        "request_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "method": {
+          "const": "get_session_events"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "session_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,80}$"
+            },
+            "records": {
+              "type": "array",
+              "items": {
+                "$ref": "session.schema.json"
+              },
+              "maxItems": 1000
+            },
+            "next_after_sequence": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "has_more": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "session_id",
+            "records",
+            "has_more"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "request_id",
+        "method",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "operation_reconciled"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durable_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/event_operation_reconciled"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "session_id",
+        "sequence",
+        "durable_sequence",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "user_shell_output"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durable_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/event_user_shell_output"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "session_id",
+        "sequence",
+        "durable_sequence",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "user_shell_finished"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durable_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/event_user_shell_finished"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "session_id",
+        "sequence",
+        "durable_sequence",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "thinking_level_changed"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durable_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/event_thinking_level_changed"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "type",
+        "session_id",
+        "sequence",
+        "durable_sequence",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "protocol_version": {
+          "const": 1
+        },
+        "type": {
+          "const": "session_cleared"
+        },
+        "session_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durable_sequence": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "payload": {
+          "$ref": "payloads.schema.json#/$defs/event_session_cleared"
         }
       },
       "required": [

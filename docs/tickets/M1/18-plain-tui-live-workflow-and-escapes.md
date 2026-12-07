@@ -10,11 +10,11 @@ Build out the plain daily-driver TUI over `mocha-proto`: top bar with live conte
 
 ## Done when
 
-- [ ] Top bar displays folder/branch and live context meter from `usage_updated`; the pour pulses honestly when total work is unknown (zero fabricated percentages) and clears OSC 9;4 progress on every terminal outcome (`007-A03`).
-- [ ] Live `tool_output_delta`, `thinking_delta`, tool diffs (full-width `add_bg`/`del_bg` tints), and evidence-backed turn receipts (`done · not verified` when no check ran) render cleanly at 80×24, across resize, and under `NO_COLOR` / ASCII (`007-A04`).
-- [ ] `@<query>` opens fuzzy workspace file/folder completion backed by `ignore` (respects `.gitignore`, never escapes workspace); `!<cmd>` executes direct user-initiated shell commands cleanly and records output honestly (`007-A02`).
+- [ ] Top bar displays folder/branch (read via pure-Rust `.git/HEAD` pre-trust; zero `git` spawn in untrusted repos) and live context meter from `usage_updated`; the pour pulses honestly when total work is unknown (zero fabricated percentages) and clears OSC 9;4 progress on every terminal outcome (`007-A03`).
+- [ ] Live `tool_output_delta`, `thinking_delta`, tool diffs (full-width `ok_bg`/`bad_bg` tints), and evidence-backed turn receipts (`done · not verified` when no check ran) render cleanly at 80×24, across resize, and under `NO_COLOR` / ASCII; bracketed paste (`DEC 2004`) prevents multiline paste auto-submission, and `Ctrl+J` / `\`+`Enter` provide newline fallbacks alongside `Shift+Enter` (`007-A04`).
+- [ ] `@<query>` opens fuzzy workspace file/folder completion backed by `ignore` (respects `.gitignore`, never escapes workspace); `!<cmd>` routes via protocol v1 `run_user_shell` and renders `! USER SHELL` output cleanly distinct from agent tool calls (`007-A02`).
 - [ ] Core M1 slash commands (`/model`, `/thinking`, `/compact`, `/clear`, `/cost`, `/resume`, `/sessions`, `/help`) route exclusively through protocol v1 or shared host services.
-- [ ] Unhappy paths handled: untrusted model/file/tool bytes containing hostile OSC/CSI/control sequences (including split across stream chunks) are neutralized before rendering so only Mocha controls terminal state (`007-A04`).
+- [ ] Unhappy paths handled: untrusted model/file/tool/`!<cmd>` bytes AND external display strings (workspace paths, Git branch/repo names, approval previews) containing hostile OSC/CSI/control sequences (including split across stream chunks) or Unicode Bidi overrides are neutralized before rendering so only Mocha controls terminal state (`007-A04`).
 - [ ] PTY tests verify rendering, resize, cancellation, approvals, and terminal restoration on all exit paths.
 
 ## Notes

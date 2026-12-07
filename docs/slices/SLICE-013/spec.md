@@ -8,7 +8,7 @@ Users invoke trusted MCP tools over local **stdio** (contained) and remote **Str
 
 ## Interfaces and behavior
 
-Implement [MCP profile](../../contracts/providers-and-mcp.md#mcp-profile) for tools only over stdio and static-bearer Streamable HTTP, supporting both `2026-07-28` (stateless discovery/requests) and `2025-11-25` (initialize negotiation) proved via `rmcp` fixtures. Enforce 100-page / 10,000-tool / 1 MiB per-schema discovery ceilings, 5-minute (or shorter server TTL) caching, deferred prompt schema loading, and immediate grant invalidation on schema/server-identity changes.
+Implement [MCP profile](../../contracts/providers-and-mcp.md#mcp-profile) for tools only over stdio and static-bearer Streamable HTTP, supporting both `2026-07-28` (stateless discovery/requests) and `2025-11-25` (initialize negotiation) proved via `rmcp` fixtures. Enforce 100-page / 10,000-tool / 1 MiB per-schema discovery ceilings, 5-minute (or shorter server TTL) caching, flat cache-safe deferred schema loading via `mcp_search` + `mcp_call` ([tools.schema.json](../../contracts/tools.schema.json)), and immediate grant invalidation on schema/server-identity changes.
 
 Project `.mcp.json` servers require trust (`SLICE-010`). Local stdio servers run inside complete Linux containment (`SLICE-012`). Remote static bearer credentials bind strictly to canonical HTTPS resource/origin without cross-origin forwarding. Unknown MCP effects always require approval (or stop with `approval_required` in headless/unattended); server hints are advisory only; transport disconnect after dispatch records `outcome unknown` and never auto-replays.
 

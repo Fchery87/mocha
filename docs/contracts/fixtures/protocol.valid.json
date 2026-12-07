@@ -114,5 +114,115 @@
       "ticket_id": "T-01",
       "gate_status": "unverified"
     }
+  },
+  {
+    "protocol_version": 1,
+    "type": "request_accepted",
+    "request_id": "r1",
+    "method": "initialize",
+    "payload": {
+      "version": 1,
+      "supported_methods": [
+        "initialize",
+        "create_session",
+        "submit_prompt",
+        "cancel_turn",
+        "resume_session",
+        "list_sessions",
+        "respond_approval",
+        "respond_question",
+        "queue_followup",
+        "cancel_queued",
+        "interject",
+        "select_model",
+        "set_mode",
+        "preview_rewind",
+        "rewind",
+        "compact_context",
+        "clear_session",
+        "get_diff",
+        "set_thinking_level",
+        "set_workflow_stage",
+        "reconcile_operation",
+        "run_user_shell",
+        "get_workflow_status",
+        "get_session_events"
+      ]
+    }
+  },
+  {
+    "protocol_version": 1,
+    "request_id": "r5",
+    "method": "resume_session",
+    "session_id": "session-fixture",
+    "params": {
+      "read_only": false
+    }
+  },
+  {
+    "protocol_version": 1,
+    "request_id": "r6",
+    "method": "reconcile_operation",
+    "session_id": "session-fixture",
+    "params": {
+      "operation_id": "op-1",
+      "resolution": "verified_absent",
+      "note": "Checked file absent before continuing"
+    }
+  },
+  {
+    "protocol_version": 1,
+    "request_id": "r7",
+    "method": "run_user_shell",
+    "session_id": "session-fixture",
+    "params": {
+      "command": "git status --short",
+      "include_in_context": false
+    }
+  },
+  {
+    "protocol_version": 1,
+    "type": "user_shell_finished",
+    "session_id": "session-fixture",
+    "sequence": 7,
+    "durable_sequence": 7,
+    "payload": {
+      "shell_id": "sh-1",
+      "command": "git status --short",
+      "cwd": "/fixture/workspace",
+      "exit_code": 0,
+      "duration_ms": 14,
+      "output_preview": "",
+      "include_in_context": false,
+      "tainted": false
+    }
+  },
+  {
+    "protocol_version": 1,
+    "request_id": "r8",
+    "method": "get_workflow_status",
+    "session_id": "session-fixture",
+    "params": {}
+  },
+  {
+    "protocol_version": 1,
+    "type": "workflow_changed",
+    "session_id": "session-fixture",
+    "sequence": 8,
+    "durable_sequence": 8,
+    "payload": {
+      "stage": "build",
+      "completed_stages": [
+        "context",
+        "sharpen",
+        "spec",
+        "tickets"
+      ],
+      "ticket_id": "T-04",
+      "ticket_title": "Read ledger",
+      "gate_status": "passing",
+      "mode_overridden": false,
+      "last_check_evidence_id": "ev-09"
+    }
   }
 ]

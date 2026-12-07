@@ -49,7 +49,9 @@
     "name": "bash_output",
     "arguments": {
       "job_id": "job-1",
-      "max_bytes": 4096
+      "max_bytes": 4096,
+      "offset": 0,
+      "wait_ms": 1000
     }
   },
   {
@@ -57,6 +59,23 @@
     "arguments": {
       "url": "https://example.com/docs",
       "format": "markdown"
+    }
+  },
+  {
+    "name": "mcp_search",
+    "arguments": {
+      "query": "github issues",
+      "max_results": 10
+    }
+  },
+  {
+    "name": "mcp_call",
+    "arguments": {
+      "server": "github",
+      "tool": "list_issues",
+      "arguments": {
+        "state": "open"
+      }
     }
   }
 ]

@@ -1,560 +1,336 @@
 # Mocha — DESIGN.md
 
-**Status:** visual reference reconciled December 3, 2026. [PRD](docs/02-prd.md) (Rev 6), [runtime contract](docs/contracts/runtime.md), and [Shipwright workflow contract](docs/contracts/shipwright-workflow.md) govern scope and behavior. Visuals below describe intended components, not implemented screens.
+**Status:** Approved AAA TUI design specification (**Espresso Studio Hybrid**), reconciled December 5, 2026. [PRD](docs/02-prd.md) (Rev 6), [runtime contract](docs/contracts/runtime.md), [tools & policy contract](docs/contracts/tools-and-policy.md), and [Shipwright workflow contract](docs/contracts/shipwright-workflow.md) govern scope and behavior. Visual diagrams below define intended components and exact layout contracts, not implemented runtime evidence.
 
-Full with Volt is the default; inline is the fallback. **Built-in single-lane Shipwright workflow (`FR-025`)**, `@` fuzzy file/folder mentions, `!` local shell passthrough, `ctrl+g` (`$EDITOR`), `/compact`, `/clear`, `/diff`, `/thinking`, and approval-gated `web_fetch` are all in MVP (M1–M2) scope. Focus, agent command center, Lead mode, multi-branch worktree `run-lanes`, custom agents/skills, and model-generated summaries remain future concepts (Sections 5, 6.2, and 6.3 and their shortcuts/settings do not enter M0–M3). Extra palettes, advanced image protocols, arbitrary key remapping, and screen-reader mode are future enhancements unless separately specified. Dark/light, keyboard access, reduced motion, ASCII fallbacks, and NO_COLOR remain in scope.
+**Scope summary:** Fullscreen with the **Espresso** palette (Espresso Dark + Oat Milk Light) is the default; `--inline` is the fallback. **Built-in single-lane Shipwright workflow (`FR-025`)** with the 1-line pipeline stepper, live streaming (`tool_output_delta`, `thinking_delta`, `usage_updated`), `@` fuzzy workspace mentions, `!` direct user shell passthrough, `ctrl+g` (`$EDITOR`), `/compact`, `/clear`, `/diff`, `/thinking`, checkpoints/`/rewind`, and approval-gated `web_fetch` (`FR-026`) are in M1–M2 MVP scope. Focus mode, multi-agent command center, multi-branch worktree `run-lanes`, custom agents/skills, alternate user palettes, inline pixel image protocols, arbitrary key remapping, and screen-reader mode remain post-MVP unless separately specified. Dark/light themes, full keyboard navigation, `80×24` legibility, reduced motion, ASCII fallback, and `NO_COLOR` are required in MVP.
 
-The previous prototype branch/path is not present in this checkout and is not build evidence. The [architecture](docs/04-architecture.md) defines the current implementation sequence.
-
-## 1. Principles
-
-1. **Take as little attention as possible.** Mocha confirms once, stays quiet while it works, and speaks for a result, a decision, or a failure. Every line on screen must earn its place.
-2. **Bands, not boxes.** Structure comes from whitespace, indentation, and **tinted bands**. There are no borders in the main view.
-   - A band means *you*: your sent messages and the composer share one band, so what you type looks exactly like what it becomes.
-   - A band with an accent edge means *Mocha needs you*.
-3. **One canvas, one accent.** Mocha paints its own neutral background, so it looks the same in every terminal. Color is rationed:
-   - neutrals for everything
-   - the accent (**Volt** lime) for brand, focus, and "needs you"
-   - teal and red only for success and failure
-4. **Use the whole screen, with purpose.** The top bar, bands, and diffs span the full width. Details sit next to what they describe, and only time and cost pin to the right edge. Wide screens gain a **rail** (current-session tasks, changes, checkpoints) instead of empty space.
-5. **Nothing that needs you can scroll away.** Approvals and questions dock above the composer until answered.
-6. **One signature: the pour.** A line under the top bar fills as a turn progresses, the spinner is a cup filling up, and the terminal's own progress bar mirrors both. Everything else is calm. Nothing moves when idle.
-7. **Quiet by default, detail on demand.** Everything collapses to one line and expands with a key. Nothing is hidden that can't be reached in one keystroke.
-8. **Light means light.** The UI never costs more than the budgets in §12. Idle has no periodic repaint/animation timers when nothing changes. CPU is measured, not guaranteed to be mathematically zero.
+Interactive visual prototypes of this design live in [prototypes/mocha_tui_demo.py](prototypes/mocha_tui_demo.py) (TrueColor terminal) and [prototypes/showcase.html](prototypes/showcase.html) (browser studio). The [architecture](docs/04-architecture.md) and [Shipwright tickets](docs/tickets/README.md) govern implementation order.
 
 ---
 
-## 2. Screen anatomy (Full)
+## 1. Design Philosophy: Espresso Studio Hybrid
 
+Mocha's interface fuses three complementary disciplines into one unmistakable identity:
+
+1. **Warm Architectural Minimalism *(Espresso Studio soul)*.** Deep roasted-obsidian tonal surfaces (`#110F0E` → `#181513` → `#221E1B`) paired with **crema copper** (`#E5A96A`) in dark mode, and warm **Oat Milk paper** (`#FAF6F1` → `#F2EBE2` → `#E8DFD3`) paired with **roast copper** (`#B36222`) in light mode. Calm, tactile authority — never harsh neon hacker green or generic slate-blue.
+2. **Borderless Transcript, Framed Interactions *(Velvet Noir spatial contrast)*.** The conversation transcript uses **tonal elevation bands and 1-cell left rails (`▎`)** with zero outer boxes, so every line of prose, code, and diff copies cleanly without border artifacts. Interactive surfaces that demand attention — the **floating rounded composer card (`╭─╮`)**, **approval dock**, **`@` / `/` pickers**, and **rewind preview** — use crisp rounded frames so your focus snaps immediately to what is interactive.
+3. **Industrial Telemetry Clarity *(Carbon Precision discipline)*.** When a Shipwright workflow stage is active, a razor-sharp **1-line Shipwright Pipeline Stepper** docks beneath the header so you see your exact engineering stage and evidence gate (`GATE: TESTS ✓` vs `GATE: NOT VERIFIED`) at a glance. Every tool call reports right-aligned tabular telemetry (`3ms · ledger#14`, `+31 -8 · cp-03 · 11ms`, `ev#09 · 1.8s`).
+4. **Nothing That Needs You Can Scroll Away.** Approvals, `/ship` irreversible gates, taint notices, and interactive `ask_user` prompts dock flush above the floating composer until resolved.
+5. **Honesty Over Theater.** Unknown completion shows **The Pour** kinetic activity wave — never an invented percentage. Unverified mutations show `done · not verified`, never `done!`. Unresolved crash effects show `outcome unknown`.
+6. **Quiet by Default, Detail on Demand.** Thinking traces and read batches collapse cleanly and expand on one key (`ctrl+o`). Nothing animates when idle.
+7. **Light Means Light.** Every repaint stays inside the §11 budgets (≤ 8 ms p99 keystroke, ≤ 3% streaming CPU, 0 idle timers).
+
+---
+
+## 2. Screen Anatomy (Full — Espresso Studio Hybrid)
+
+```text
+ ◈ MOCHA │ mocha main                               AUTO   sonnet-4 · ▓▓▓░░░ 42% · 84% cache    ← Header (1)
+ SHIPWRIGHT  ✓ context ─ ✓ sharpen ─ ✓ spec ─ ✓ tickets ─ ● BUILD T-04 ─ ○ verify ─ ○ ship  GATE: TESTS ✓  ← Stepper (0–1)
+──────────────────────────────────────────────────────────────────────────────────────────────── ← Hairline (1)
+▎ Implement atomic O_EXCL new-file creation in write tool & add stale-hash guard     14:22 │  WORKFLOW          FR-025
+                                                                                           │  Stage   build (auto)
+  ◌ Thinking (medium · 1.2s) Read ledger tracks canonical path + blake3 hash…              │  Ticket  T-04 Read ledger
+                                                                                           │  Gate    ✓ tests passing
+▎ ✓ read  crates/mocha-tools/src/write.rs (lines 1-142)                   3ms · ledger#14  │          ev#09 · 18/18
+▎ ✓ edit  crates/mocha-tools/src/write.rs                            +31 -8 · cp-03 · 11ms │
+▎   - let mut f = File::create(&canonical)?;                                               │  TASKS                 3/4
+▎   + let mut f = OpenOptions::new().write(true).create_new(true).open(&canonical)?;       │  ✓ Failing stale-edit test
+▎   + f.sync_all()?; sync_parent_dir(&canonical)?;                                         │  ✓ Canonical path ledger
+                                                                                           │  ● Atomic write O_EXCL
+▎ ⠸ bash  cargo test -p mocha-tools -- --nocapture                  live · 1.8s · net-off  │  ○ Verify workspace suite
+  ┃   Compiling mocha-tools v0.1.0 (/workspace/crates/mocha-tools)                         │
+  ┃ test write::tests::creates_brand_new_file_without_prior_read ... ok                    │  CHANGED           3 files
+  ┃ test write::tests::rejects_stale_observation_after_external_edit ... ok                │  engine/ledger.rs  +48 -12
+                                                                                           │  tools/edit.rs    +19 -4
+  Updated write.rs to create brand-new targets atomically via create_new(true) + fsync.    │  tools/tests.rs   +62 -0
+                                                                                           │
+   EVIDENCE  18 passed · 0 failed · write.rs sha:9f4c2b · durable fsync 6ms   ev#09 · 1.8s │  CHECKPOINTS        Ctrl+Z
+                                                                                           │  ◆ cp-03 pre-edit ledger
+  ∙∘●∘∙·· Running cargo test -p mocha-tools · 1.8s      Esc stop · Tab queue · ^⏎ interject│  ◇ cp-02 red baseline
+                                                                                           │  Sandbox net-off · trusted
+  ╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+  │ ❯ Queue a follow-up (Tab) or interject (Ctrl+Enter)…█                                                            │
+  │ ◈ build · T-04   auto   sandbox:net-off   sonnet-4 [med]                         @file · !sh · ^G editor · ^Z cp │
+  ╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
 ```
- ◒ mocha  ~/code/api · main                                  48k of 200k ██░░░░░░ 24%   ← top bar
- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━──────────────────────────────────────   ← the pour
-┌─ band ─────────────────────────────────────────────────────────────┐ │  Plan       2 of 4
-│  › where do we generate the session key?                   2:39 pm │ │  ✓ reproduce the flake
-└────────────────────────────────────────────────────────────────────┘ │  ✓ clock behind a trait
-   In src/auth/session.rs:88, new_session_key() hashes the user id…    │  ▅ add LoginLimiter
-   ✓ 8s · read 2 files                                 ↓1.2k · $0.01   │  ○ review the full diff
-┌─ band ─────────────────────────────────────────────────────────────┐ │
-│  › fix the flaky login test and add rate limiting          2:41 pm │ │  Agents          3
-└────────────────────────────────────────────────────────────────────┘ │  ● docs-sweep  needs you
-   ◦ thought for 3.2s                                                  │  ◐ web-app          2m
-   I'll reproduce the flake first, then add the limiter.               │  ✓ ci-fix         done
-                                                                       │
-   ◦ Explored                                                          │  Changed      2 files
-       read     src/auth/session.rs  212 lines                         │  auth/limiter.rs +38 −0
-       search   "login" in tests/  14 hits in 3 files                  │  auth/clock.rs   +12 −3
-   ◦ Edited    src/auth/limiter.rs  +38 −0  ⟲ 7                        │
- ░░░░░░░ 12  + pub struct LoginLimiter {  ░░░░░░░░ (tinted row) ░░░░░ ┃  Checkpoints      8
-   ▅ Running   cargo test auth::  18/24 passed                         ┃  ⟲ before clock.rs ctrl+z
-
-   Root cause                                                                 ← rail (≥ 140 cols)
-   The flake came from a shared SystemTime clock …▍
-▌                                                                                    ← dock: needs you
-▌ git push origin main   docs-sweep wants to run this       pushes to the default branch
-▌ › 1 allow once     2 allow for this session     3 no                      1–3 or enter
-▌
- ▅ brewing  15s                                         ↓9.4k · $0.04 · 17s  esc stop   ← status
-  ── band ──────────────────────────────────────────────────────────────────────────
-   › ask mocha anything · / commands · @ files                     opus-5.5 high · auto  ← composer
-  ──────────────────────────────────────────────────────────────────────────────────
- esc stop    ctrl+enter interject    shift+tab mode    ? shortcuts      ← footer
-```
-
-The `┌─ band ─┐` outlines above only mark where a band is. Bands have no borders on screen: they're a background tint.
 
 **Regions, top to bottom:**
 
-| Region | Height | Contents |
+| Region | Height | Visibility & Purpose |
 |---|---|---|
-| Top bar | 1 | Brand, folder and branch on the left. Context used and the meter on the right. |
-| Pour | 1 | The turn's progress (§4.2). A plain hairline when idle. |
-| Transcript | fills | The conversation. It grows from the top and follows the newest line once it overflows. The **rail** sits on the right at ≥ 140 columns. |
-| Dock | 0–6 | Whatever needs you. It's absent when nothing does. |
-| Status | 1 | What's happening and its cost, while working |
-| Composer | 3+ | Your input on the "you" band, with model and mode on the right. It grows with multi-line input. |
-| Footer | 1 | Key hints for *this moment* |
+| **Header Bar** | 1 | `Surface` band. Left: `◈ MOCHA`, workspace name & branch (plus stage pill when stepper is hidden/narrow). Right: permission mode badge (`AUTO`/`APPROVE`/`PLAN`/`UNATTENDED`), active model, segmented context meter, prompt cache hit rate. |
+| **Shipwright Stepper** | 0–1 | `Well` band. Shown **only** when `workflow_stage != "none"` and width ≥ 80 cols. Displays the live single-lane Shipwright loop (`context → sharpen → spec → tickets → build → verify → review → ship`) and right-pinned **Gate** badge (`GATE: TESTS ✓` / `GATE: NOT VERIFIED` / `GATE: FAILING`). Absent in freeform sessions (`stage: none`). |
+| **Hairline** | 1 | Crisp 1-cell horizontal divider (`─`) separating top chrome from the scrollable workspace. |
+| **Transcript + Rail** | Fills | Borderless `Canvas` scrollback with `▎` rails and tonal prompt bands. On widths ≥ 140 cols (`ui.rail = "auto"`), a borderless 36-col `Surface` **Inspector Rail** sits on the right separated by a single dim `│` (toggleable anytime via `alt+r`). |
+| **Dock** | 0–6 | Rounded floating card (`╭─ ... ─╮`) anchored directly above the composer whenever Mocha needs you: permission approvals, `/ship` irreversible gates, `ask_user` questions, `@` file picker, `/` command palette, or `ctrl+z` rewind preview. Absent when idle. |
+| **The Pour** | 1 | Kinetic copper-dot shimmer (`∙∘●∘∙··`) + honest activity verb + elapsed timer + live turn hints (`Esc stop · Tab queue · Ctrl+⏎ interject`). Blank hairline or collapsed when completely idle. |
+| **Floating Composer Card** | 4+ | Rounded `╭─╮` card with two internal bands: (1) upper `Surface` input row (`❯`) that grows cleanly for multi-line prompts, and (2) lower `Elevated` unified status strip carrying active Shipwright stage, permission mode, containment profile (`net-off` / `loopback` / `net-on`), model + thinking level, and contextual key hints. |
 
-**Fullscreen, with an inline fallback.** Full runs in the alternate screen. Mocha owns scrolling, search, selection, and copy (§12).
-- **On exit,** Mocha prints a short receipt into the terminal's normal scrollback: `◒ mocha · fox · 2 turns · +50 −3 · resume: mocha -r fox`. Your shell history still shows what happened.
-- **Inline layout:** `--inline` or `ui.layout = "inline"` renders the same components into the terminal's native scrollback. That means no rail, no top bar, and a dock that sits in the live area.
+**Fullscreen default & Inline fallback:**
+- **Full (`ui.layout = "full"`):** Runs in the terminal alternate screen. Mocha owns virtual scrollback, anchor stability, transcript search, and source-clean OSC 52 selection. On normal exit, Mocha prints a concise one-line receipt to normal scrollback:
+  `◈ mocha · s-9a2f · 2 turns · +129 -16 · tests ✓ (ev#09) · resume: mocha --resume s-9a2f`
+- **Inline (`--inline` or `ui.layout = "inline"`):** Renders the exact same transcript rows, evidence receipts, dock decisions, and composer directly into native terminal scrollback. Omits the right rail and fixed top bar (status/mode/stage remain visible inside the composer's bottom strip). Fullscreen initialization failure automatically restores terminal state and falls back to inline mode (`FR-001`).
 
 ---
 
-## 3. Visual language
+## 3. Visual Language
 
-### 3.1 Color tokens (Volt, the default palette)
+### 3.1 Color Tokens (`espresso` — Required MVP Palette)
 
-| Token | Dark | Light | 256 / 16 | Use |
+Every color token is paired for **Espresso Dark** and **Oat Milk Light**, with deterministic 256-color and 16-color degradations:
+
+| Token | Espresso Dark | Oat Milk Light | 256 / 16 Fallback | Semantic Role |
 |---|---|---|---|---|
-| `bg` | `#141416` | `#FAFAF8` | 233 / default | The canvas Mocha paints |
-| `text` | `#E4E4E7` | `#1C1C1F` | 254 / default | Primary text |
-| `muted` | `#86868F` | `#7A7A82` | 245 / bright black | Metadata, verbs, hints, timestamps |
-| `line` | `#34343A` | `#D4D4D2` | 237 / bright black | Hairlines, the idle pour, the scrollbar track, empty meter cells |
-| `band` | `#232327` | `#EEEEEC` | 235 / reverse | **You:** sent messages, the composer, the dock |
-| `accent` | `#C5F23A` | `#4D7C0F` | 191 / bright yellow | Brand `◒`, `›`, the pour, the spinner, focus and "needs you" edges, the active mode |
-| `accent2` | `#7DD3FC` | `#0369A1` | 117 / cyan | **Only** the crema in the cup mark |
-| `ok` | `#5EEAD4` | `#0F766E` | 80 / cyan | Success, `+` lines, passed tests, `✓`. It's teal so it never reads as the brand. |
-| `bad` | `#FF6B81` | `#BE123C` | 204 / red | Failure, `−` lines, `✗` |
-| `add_bg` | `#15261B` | `#E3F4E6` | 22 / — | The tint behind added diff lines |
-| `del_bg` | `#2A1719` | `#FBE7EA` | 52 / — | The tint behind removed diff lines |
+| `canvas` | `#110F0E` | `#FAF6F1` | 233 / default | Primary terminal canvas Mocha paints |
+| `surface` | `#181513` | `#F2EBE2` | 234 / default | Header bar, right rail, user prompt band, composer input well |
+| `elevated` | `#221E1B` | `#E8DFD3` | 235 / reverse | Composer bottom chrome strip, active dock body, hovered picker rows |
+| `well` | `#0B0A09` | `#EFE8DF` | 232 / default | Recessed wells: Shipwright stepper bar, live `bash` & `!` shell output |
+| `hairline` | `#362E28` | `#D5C8B8` | 237 / bright black | Structural hairlines (`─`, `│`), composer card frame, empty meter segments |
+| `text` | `#F3EDE5` | `#221C18` | 255 / default | Primary prose, code, active targets, headings (bold `text`) |
+| `secondary` | `#B8ADA2` | `#574D44` | 249 / default | Secondary labels, tool verbs, reasoning prose, completed tasks |
+| `muted` | `#7D736A` | `#8A7E72` | 243 / bright black | Timestamps, tabular telemetry (`ms`, `ev#`), inactive pipeline nodes, hints |
+| `accent` | `#E5A96A` | `#B36222` | 179 / yellow | **Crema Copper** — brand `◈`, `❯`, active stage, Pour wave, active focus |
+| `accent2` | `#D48C56` | `#8C4A18` | 173 / yellow | **Roast Copper** — secondary brand highlights, queued badge, subtle tags |
+| `accent_bg` | `#2E2218` | `#F2E1CE` | 58 / reverse | Active stage pill tint, selected picker/checkpoint row background |
+| `ok` | `#7EC692` | `#226E3F` | 114 / green | **Matcha Sage** — verified evidence, `✓`, passed tests, `+` diff lines, `AUTO` |
+| `ok_bg` | `#16261B` | `#E1F1E6` | 22 / — | Added diff line tint, `EVIDENCE` & `GATE: TESTS ✓` pill backgrounds |
+| `bad` | `#E27067` | `#B43830` | 174 / red | **Burnt Terracotta** — errors, `✗`, denials, hard blocks, `-` diff lines |
+| `bad_bg` | `#2A1716` | `#F8E1DF` | 52 / — | Removed diff line tint, failure banner background |
+| `warn` | `#ECB95F` | `#9B6309` | 215 / yellow | **Amber Crema** — approval dock border/badge, `APPROVE`, taint, `not verified`, `outcome unknown` |
+| `warn_bg` | `#2D2312` | `#F7EBD7` | 58 / — | Dock header band, taint banner, held done-gate banner |
+| `info` | `#7EB9C9` | `#206B80` | 109 / cyan | **Slate Cyan** — containment profile (`net-off`/`loopback`), `PLAN`, `! USER SHELL`, diff hunk headers |
+| `info_bg` | `#152328` | `#E0EFF3` | 23 / — | `! USER SHELL` header badge, diff hunk header tint |
+| `badge_fg` | `#14100D` | `#FAF6F1` | 232 / black | High-contrast ink inside solid status pills (`EVIDENCE`, `APPROVE`, `! USER SHELL`) |
 
-**Rules:**
-- **Headings and inline code are bold `text`, never a color.**
-- **The meaning is never carried by color alone.** Every colored thing also has a glyph or a word (`+38`, `✓`, `needs you`, `▌`).
-- **Contrast:** body text vs. `bg` and vs. `band` is checked to APCA ≥ 75. `muted` is APCA ≥ 45 (metadata only). The accent on `bg` is ≥ 60 in both themes.
-- **Light/dark:** explicit settings win. Optional OSC 11 probing is asynchronous with a 100 ms timeout and never delays input readiness. Auto uses dark until detection succeeds.
-- **future `ui.background = "terminal"`** skips painting `bg` and uses the terminal's own background. Bands and tints stay.
-- **Fallbacks:**
-  - Color depth is detected (`COLORTERM`, terminfo), falling back to 256 colors, then 16.
-  - In 16 colors, bands become reverse video and diff tints are dropped.
-  - `NO_COLOR` keeps glyphs, bold, and the band shape (reverse), and nothing else.
-- **Alternate palettes (future concept)** are outside the MVP. A later implementation may make them swappable with `ui.palette`. Only the accent, `accent2`, `ok`, and `bad` change; the neutrals stay.
-  - `iris` (violet): it reads close to the popular Catppuccin "Mocha" theme, so it isn't the default.
-  - `glacier` (ice blue)
-  - `gold` (bright gold)
+**Strict color & contrast rules:**
+- **Color is never the sole carrier of meaning.** Every status pairs color with a distinct glyph or word (`✓`, `✗`, `⚠`, `●`, `○`, `+`, `-`, `TAINTED`, `EVIDENCE`, `outcome unknown`).
+- **Contrast targets:** `text` vs `canvas` and `surface` meets APCA ≥ 75 in both Espresso Dark and Oat Milk Light; `accent` on `canvas` meets APCA ≥ 60; `muted` metadata meets APCA ≥ 45.
+- **Dark/light detection:** Explicit `--theme dark|light` overrides `MOCHA_THEME`, which overrides `ui.theme` in config. In `auto` mode, Mocha renders Espresso Dark immediately (zero startup block) and probes OSC 11 asynchronously with a 100 ms timeout; if a light terminal background is detected, it switches smoothly to Oat Milk Light.
+- **Degradation:** TrueColor (`COLORTERM=truecolor|24bit`) → 256-color → 16-color (bands use reverse video; diff tints drop to `+`/`-` prefixes) → `NO_COLOR` (zero ANSI color escapes; structure preserved via glyphs, bold, dim, and reverse-video badges).
+- **Alternate palettes** (such as Carbon Precision or Velvet Noir) remain post-MVP; MVP ships and tests **Espresso** dark + light, `NO_COLOR`, and ASCII only.
 
-### 3.2 The mark: Cup
+### 3.2 Brand Mark & Welcome Cup
 
-Mocha's mark is a **pixel-art cup with steam**, drawn in half-blocks (`▀▄`), so each terminal row carries two pixel rows. It's 15 × 10 pixels, which is 15 × 5 cells:
-- **Crema:** a single top row in `accent2`, the only place it appears
-- **Body and handle:** in `accent`
-- **Steam:** two wisps in a muted tone that drift for **3 seconds** at startup, then settle (§9)
-
-Next to it, the name is set in plain bold text (`mocha`). There's no custom lettering.
-
-| Form | Where |
-|---|---|
-| **Cup + name** | Welcome screen (centered, at heights ≥ 20) · README and social preview (future SVG export from the same 15 × 10 grid) |
-| **`◒ mocha`** | Top bar · exit receipt · `mocha --version` · agent views. `◒` is a cup from above, half poured. |
-| **`◒`** | Terminal title prefix, notifications |
-
-**Fallbacks:**
-- 16-color: yellow body plus cyan crema.
-- `NO_COLOR`: the cup mark and glyphs stay; only color is removed (see above).
-- `ui.ascii`: `mocha` in bold, with `(o)` as the mark.
-
-### 3.3 Glyphs
-
-| Glyph | Meaning |
-|---|---|
-| `◒` (accent) | Brand |
-| `›` (accent) | You: on sent messages, the composer, and the selected choice |
-| `▌` (accent edge) | Needs you (dock), or the composer while typing |
-| `━` / `─` | The pour: progress filled / remaining (`─` alone = idle hairline) |
-| `▁▂▃▄▅▆▇█` (accent) | The cup spinner: something is running *right now* |
-| `◦` (muted) | A finished action group |
-| `✓` (ok) / `✗` (bad) | Finished: success / failure |
-| `⟲ 7` (muted) | Checkpoint 7 was taken before this change (`ctrl+z` / `/rewind 7`) |
-| `⋯` (muted) | Collapsed content (`ctrl+o` expands) |
-| `▍` (accent, trailing) | Streaming cursor |
-| `●` `◐` `○` | Agents and plan steps: needs you / working / pending |
-| `│` `┃` | Rail divider and scrollbar: track / thumb |
-
-Glyphs come from widely supported Unicode only. ASCII fallbacks under `ui.ascii = true`:
-
-| Glyph | Fallback |
-|---|---|
-| `◒` | `(o)` |
-| `›` | `>` |
-| `▌` | `\|` |
-| `━` | `=` |
-| spinner | `-\|/` |
-| `◦` | `o` |
-| `✓` / `✗` | `+` / `x` |
-| `⟲` | `@` |
-| `⋯` | `...` |
-
-### 3.4 Spacing and alignment
-
-- **Outer margin:** 1 column on each side. Bands span margin to margin. Agent content has a 2-column gutter inside that.
-- **Tool rows:**
-  - The glyph sits at column 2, and the verb is padded to 9 columns.
-  - Targets start at column 13, and sub-rows align their targets to the same column.
-  - **Stats follow the target after two spaces**, not in a far column.
-- **The right edge is reserved** for time (timestamps, durations) and cost (`↓9.4k · $0.04`). Nothing else pins right.
-- **Vertical rhythm:**
-  - One blank line between blocks.
-  - Bands carry one tinted padding row above and below their text.
-  - A tool block gets a blank line before and after.
-- **Measure:** prose wraps at **min(transcript width − 6, 132)**. Code, diffs, and command output use the full width, and diff tints always span it.
-- **Rail:** 36 columns, separated by the `│` divider, which doubles as the transcript's scrollbar.
-
-### 3.5 Typography
-Bold is for headings, your words in the transcript, verbs in tool rows, and keys in hints. `muted` is for everything secondary. Italic isn't used, because too many terminals and fonts render it badly.
-
----
-
-## 4. Components
-
-### 4.1 Top bar
-- **Left:** `◒ mocha  ~/code/api · main`
-- **Right:** `48k of 200k ██░░░░░░ 24%`. The meter cells turn `accent` as the context fills, and above 85% the percentage is bold `bad`.
-- Show account quota only when the provider supplies a supported, verified value. Otherwise omit it.
-- It's always one row and never animates.
-
-### 4.2 The pour (signature)
-A full-width line directly under the top bar:
-- **Idle:** a `line`-colored hairline that separates the bar from the transcript.
-- **Working:** show measured progress in `accent` when a total exists, otherwise a moving activity marker.
-  - Show a determinate ratio only for measured completed/total work.
-  - With no measured total, pulse in place without a completion percentage.
-- **Done:** it fills completely, holds for 400 ms, then fades back to the hairline.
-- **Failed:** the filled part turns `bad` for 400 ms.
-- **The terminal's own progress bar** mirrors it via OSC 9;4 (Ghostty, Windows Terminal, WezTerm, Konsole, and others; unsupported terminals ignore it). The state is cleared on exit.
-
-### 4.3 Your message
-- A full-width `band`, with one padding row above and below.
-- `›` in accent, then your text, with the time pinned right in `muted`.
-- Wrapped lines indent under the text.
-- Attachments are listed `muted` on the band's last text row: `@src/auth/session.rs · screenshot.png`.
-
-### 4.4 Agent text
-- Rendered Markdown:
-  - headings in bold `text`
-  - lists
-  - inline code in bold
-  - fenced code blocks syntax-highlighted on a `band`-tinted block with a `muted` language label
-  - aligned tables
-  - links as OSC 8 hyperlinks
-- Streams in place with a trailing `▍`. It's rendered incrementally: only the last block re-renders.
-- Thinking shows as one `muted` line, `◦ thought for 3.2s`, which expands with `ctrl+o`.
-
-### 4.5 Action groups
-Consecutive tool calls of the same kind merge into one group. A running group shows the **cup spinner** instead of `◦`.
-
-| Group | Verbs inside | Collapsed default |
-|---|---|---|
-| `◦ Explored` | read, search, list, outline, lsp | Rows shown. More than 5 rows collapse to `⋯ 9 more`. |
-| `◦ Edited <file>  +a −d  ⟲ n` | edit, write, patch | First 3 changed lines, then `⋯ n more lines · ctrl+o` |
-| `◦ Ran <command>  ✓ exit 0` | bash | Last 2 lines of output |
-| `▅ Running <command>  18/24 passed` | bash (live) | A live tail of 1–3 lines, with progress if parseable |
-| `◦ Fetched` | `web_fetch` (M2 approval-gated read-only URL fetch; `web_search` is post-MVP) | Title + domain + byte size |
-| `◦ Delegated <agent>` | delegate | One line + its final report |
-| `◦ Called <server>.<tool>` | MCP | One line + a summary |
-
-`ctrl+o` expands the most recent group. A mouse click expands any group.
-
-### 4.6 Diffs
-- Added lines sit on a **full-width `add_bg` row**, in `ok`. Removed lines sit on `del_bg`, in `bad`.
-- Line numbers are `muted`, and context lines are plain.
-- Word-level changes inside a line are bold.
-- At ≥ 160 columns, `ui.diff = "split"` shows them side by side.
-
-### 4.7 Turn receipt
-When a turn finishes, one line closes it:
-- **Left:** `✓` in `ok` plus `muted` facts: `8s · 3 files +56 −4 · tests ✓`.
-- **Right:** cost, pinned: `↓1.2k · $0.01`.
-- If no check ran: `✓ done · not verified`, which is honest by design.
-- A failed turn uses `✗` in `bad`.
-
-### 4.8 Dock (needs you)
-Appears **only** when a person must act: a tier-3 permission, a question from the agent, a plan to approve, or a required configuration decision. It sits between the transcript and the status line, and it can't scroll away.
-
-```
-▌
-▌ git push origin main   docs-sweep wants to run this       pushes to the default branch
-▌ › 1 allow once     2 allow for this session     3 no                      1–3 or enter
-▌
-```
-- On a `band` with an `accent` `▌` edge.
-  - **Row 1:** what's being asked in bold, who's asking in `muted`, and *why it's tier 3* pinned right.
-  - **Row 2:** the choices.
-- **Keys:** `1–9`, or `←/→` + `enter`. `d` shows the diff or the parsed command, and `e` asks the agent why.
-- **One request at a time.** Others queue, shown as `◆ 1 more waiting` on the status line, and the rail shows a `needs you` count for the current session.
-- **A question from the agent** uses the dock, with numbered options and an "other" option that focuses the composer.
-- **Plan approval** shows the plan's first lines with `enter approve · e edit · esc keep planning`.
-- Required approvals always use the dock, including sensitive or uncertain actions. Mode/tier decisions follow the tools-and-policy contract.
-- **Below 72 columns,** the choices stack vertically and the "why" moves to its own row.
-
-### 4.9 Status line (while working)
-- **Left:** `▅ brewing  15s`. A shimmer sweeps across the verb, and the verb changes with the phase:
-  - *brewing*: thinking
-  - *pouring*: streaming an answer
-  - *steeping*: waiting on a long command
-  - *grinding*: compacting context
-- **Right:** `↓9.4k · $0.04 · 17s  esc stop`. When relevant: `↑ 2 queued`, `◆ 1 more waiting`, `⚠ cache cold`.
-- **When idle,** the row stays empty, so the layout doesn't jump.
-
-### 4.10 Composer
-- It sits on the **same band as your sent messages**: a padding row, then `›` plus your input, then a padding row.
-- An accent `▌` edge appears while you type.
-- **Right side:** `opus-5.5 high · auto` (plus active Shipwright stage badge when active, e.g., `opus-5.5 high · build · auto`). The mode is in `accent` and bold when it isn't `auto` (e.g. **approve**, **plan**).
-- The placeholder is `ask mocha anything · / commands · @ files · ! shell`.
-- Multi-line input grows to 8 rows, then scrolls.
-
-**Behavior:**
-- `enter` sends · `shift+enter` / `ctrl+j` newline · `ctrl+g` opens `$EDITOR` (M2)
-- `@` file and folder mention with fuzzy completion (M1) · `/` built-in and Shipwright commands · `!` runs a local shell command directly under user intent (M1)
-- **While Mocha works:**
-  - `enter` queues the message for the next idle boundary.
-  - `ctrl+enter` interjects now: the current step is interrupted.
-  - `tab` queues the message as a follow-up instead.
-- `/attach <path>` or dragging a supported image path into the terminal (M2 file-drop detection) shows a validated image attachment chip when the selected model supports images. Binary clipboard image import is later work. Large text pastes collapse to `[pasted 240 lines]`.
-- `↑` / `ctrl+r`: history and history search.
-
-### 4.11 Footer
-Key hints for **this moment**. The bold key comes first, then the `muted` action, with four spaces between hints. The set changes with state:
-
-| State | Hints |
-|---|---|
-| Idle | `enter send` · `shift+tab mode` · `ctrl+r resume` · `? shortcuts` |
-| Working | `esc stop` · `ctrl+enter interject` · `shift+tab mode` · `ctrl+z undo` · `? shortcuts` |
-| Dock open | `1–3 choose` · `d diff` · `e explain` · `esc dismiss` |
-| Overlay | That overlay's own keys |
-
-Hints drop from the right as the width shrinks (§8).
-
-### 4.12 Rail (≥ 140 columns)
-A 36-column side panel that turns width into information. Sections appear only when they have content:
-- **Workflow (M2, FR-025):** active Shipwright stage (`sharpen` / `spec` / `tickets` / `build` / `verify` / `review` / `ship`), bound ticket ID/title, and done-gate status (`tests ✓` / `tests ✗` / `not verified`) backed by recorded evidence
-- **Plan:** `2 of 4`, with steps marked `✓` / spinner / `○`
-- **Tasks:** current-session todo items with pending, active, or done status. Multi-agent status is deferred.
-- **Changed:** files with `+a −d`
-- **Checkpoints:** the latest one, with `ctrl+z`
-
-Clicking or keyboard selection opens a current-session task, file diff, or checkpoint. `alt+r` toggles the rail at any width. Below 140 columns use transcript task groups, `/diff`, and `/rewind`. Agent sections remain deferred.
-
-### 4.13 Errors and warnings
-- **A tool failure** is an action row with `✗` plus its short reason. The agent usually recovers, so it doesn't interrupt.
-- **A provider or harness error** is a `✗` line in `bad`, plus a `muted` next step: `✗ rate limited by anthropic · retrying on account 2 in 8s`.
-- **Warnings** use `muted` `⚠` lines. Never modal.
-
----
-
-## 5. Focus mode (future concept)
-
-**What:** the same screen with everything except *now* turned down. Toggle with **`alt+f`** or `/focus`, and choose it as the default with `ui.focus = true`.
-
-| Element | Full | Focus |
-|---|---|---|
-| Past turns | Full | Your band plus a one-line `muted` summary of the answer |
-| Finished action groups | Shown, collapsed per §4.5 | **One line per turn:** `✓ read 2 files · edited 3 files +56 −4 · 3 checkpoints   ctrl+o details` |
-| Current answer | Normal | Normal (the brightest thing on screen) |
-| Running action | Group with a live tail | One `now` line: `▅ cargo test auth::  18/24  12s` |
-| Rail | Shown at ≥ 140 | Hidden. The transcript centers at the prose measure. |
-| Pour, dock, status | Shown | Shown |
-
-Focus changes only rendering. The full detail is always one `ctrl+o` away, and `ctrl+t` shows everything.
-
----
-
-## 6. Screens beyond the conversation
-
-Overlays replace the transcript region. The top bar, pour, dock, and composer stay in place, and `esc` closes the overlay.
-
-### 6.1 Welcome
-The empty session, shown on launch and after `/clear`. Centered in the transcript region:
-```
-                    ▄ ▀  ▄▀
-                  ▀▀▀▀▀▀▀▀▀▀▀▀
-                  ████████████▀▄
-                   ▀████████▀
-                   mocha  v0.1.0
-          opus-5.5 high · auto · ~/code/api · main
-
-            ✓ AGENTS.md loaded · repo trusted
-
-  Recent                                        ctrl+r resume
-  fox      fix the flaky login test                    2h ago
-  heron    move sessions to sqlite                  yesterday
-  otter    docs sweep                              3 days ago
-
-        / commands    @ files    shift+tab mode    ? keys
-```
-- The cup's steam rises for 3 seconds.
-- The trust line reads `⚠ untrusted repo · instructions are guidance only · /trust` when that's the case.
-- Recent sessions are this folder's, at most 3, and `↑` selects them.
-- Below 20 rows the cup is dropped. Below 50 columns the session titles are dropped.
-
-### 6.2 Agent command center (future concept)
-A list grouped by what needs you:
-```
-  Agents                                   needs you 1 · working 2 · ready 1
-
-  needs you
-  › ● docs-sweep      wants git push origin main                     2m
-  working
-    ◐ auth-refactor   cargo test auth:: 18/24 · 48k · opus           6m
-    ◐ web-app         editing src/app.tsx · 21k · opus               3m
-  ready
-    ✓ ci-fix          +14 −6 · evidence ✓ · review                  12m
-
-  enter open · r reply · d diff · x stop · / filter · esc back
-```
-- The selected row sits on a `band` with an accent `▌`.
-- Selecting a row opens that session.
-- Unread results stay bold until opened.
-
-### 6.3 Lead mode (future concept)
-- Your messages go to the lead.
-- Workers render in the rail (or pinned above the status line below 140 columns) as a task list:
+- **Compact brand mark (header & exit receipt):** `◈ MOCHA` (`* MOCHA` in ASCII mode).
+- **Welcome cup mark (heights ≥ 22 rows):** Clean single-width geometric cup drawn in `accent` (`#E5A96A` / `#B36222`) with gentle 3-second rising steam on fresh open (static under reduced motion):
+  ```text
+    ) (
+   ╭────╮╮   MOCHA CODE
+   │▓▓▓▓├╯   Terminal Coding Workbench · Built-in Shipwright
+   ╰────╯    v0.1.0 · Static Linux Rust · Protocol v1
   ```
-  ◐ auth-refactor   cargo test 18/24        ● docs-sweep   needs you
-  ◐ web-app         editing 3 files         ○ changelog    queued · after merge
-  ```
-- The top bar shows `◒ mocha · lead` in accent, so you always know who you're talking to.
-- `@task` addresses a worker directly.
+- Single-width glyphs guarantee zero East Asian / ambiguous-width misalignment across every Linux terminal emulator.
 
-### 6.4 Pickers (model, session resume, files, commands)
-- A fuzzy list rising from the composer: a query line and up to 10 results.
-- The selection is a `band` row with an accent `▌`.
-- On wide screens, a `muted` preview column.
-- `/model` shows provider · context · price · speed.
+### 3.3 Glyph Set & ASCII Fallback (`ui.ascii = true`)
 
-### 6.5 Transcript search and viewer (`ctrl+t`, `/` while scrolled)
-- Search the whole session.
-- `[` `]` jump between turns.
-- Every group is expandable.
-- `y` copies a block (OSC 52).
-- `r` rewinds to the checkpoint of the selected change.
-
-### 6.6 Diff review (`/diff`, `d` from the dock)
-- All session changes, grouped by file, with full-width tinted rows.
-- `/rewind` or Ctrl+Z opens the checkpoint preview. Per-hunk undo is later work.
-
-### 6.7 First run
-
-1. Show the welcome screen and provider catalog.
-2. Connect an API key through protected entry or a named environment variable. Native ChatGPT sign-in is a separate M2 choice. Claude-plan login is excluded.
-3. Choose a coding model explicitly and optionally save it as the new-session default.
-4. Confirm readable dark/light colors and explain any project trust request. Declining trust leaves user configuration active.
-5. Open the composer. Configure-later leaves real inference unavailable with an actionable setup path.
+| Role | Unicode | ASCII | Role | Unicode | ASCII |
+|---|---|---|---|---|---|
+| Brand / stage | `◈` | `*` | Active / pending | `●` / `○` | `*` / `o` |
+| Left rail (prompt/tool) | `▎` | `\|` | Live output well rail | `┃` | `\|` |
+| Pass / fail / warn | `✓` / `✗` / `⚠` | `+` / `x` / `!` | Thinking trace | `◌` | `o` |
+| Collapsed / expanded | `▸` / `▾` | `>` / `v` | Checkpoint (latest/old) | `◆` / `◇` | `*` / `o` |
+| Composer prompt | `❯` | `>` | Context meter | `▓` / `░` | `#` / `.` |
+| Floating card corners | `╭ ╮ ╰ ╯` | `+ + + +` | Horizontal / vertical | `─` / `│` | `-` / `\|` |
+| Pour wave | `∙∘●∘∙··` | `.o*o...` | Return / keycap hint | `⏎` | `CR` |
 
 ---
 
-## 7. Keymap (MVP defaults; future-only bindings follow their feature scope)
+## 4. Core Components & Protocol v1 Binding
 
-| Key | Action |
+Every visual element binds strictly to a [Protocol v1](docs/contracts/protocol.schema.json) event or method — `mocha-tui` never imports `mocha-engine` internals.
+
+### 4.1 Header Bar & 1-Line Shipwright Pipeline Stepper
+
+- **Header (`usage_updated`, `set_mode`, `select_model`):**
+  - Left: `◈ MOCHA │ <repo> <branch>` (plus `build · T-04` badge if width < 80 or stepper hidden).
+  - Right: `[MODE]` badge (`AUTO` ok, `APPROVE` warn, `PLAN` info, `UNATTENDED` accent), active model (`sonnet-4`), context meter (`▓▓▓░░░ 42%`), and prompt cache hit rate (`84% cache`) when reported by the provider.
+  - Usage distinguishes provider-reported tokens from planning estimates; no fake billing guarantees or cumulative token caps (`FR-002`, `FR-007`).
+- **Shipwright Pipeline Stepper (`workflow_changed`):**
+  - Shown automatically whenever `workflow_stage != "none"`.
+  - Full width (≥ 122 cols): `SHIPWRIGHT  ✓ context ─ ✓ sharpen ─ ✓ spec ─ ✓ tickets ─ ● BUILD T-04 ─ ○ verify ─ ○ review ─ ○ ship` + right-aligned evidence gate badge (`GATE: TESTS ✓`, `GATE: NOT VERIFIED`, or `GATE: FAILING`).
+  - Standard width (80–121 cols): collapses completed predecessors (`SHIPWRIGHT  ✓×4 ─ ● BUILD T-04 ─ ○ verify ─ ○ review ─ ○ ship`) + gate badge.
+  - Side doors (`/debug`, `/vet`, `/decide`, `/handoff`) display `SHIPWRIGHT  ◆ DEBUG` (etc.) in `accent_bg` alongside the active mode pairing.
+
+### 4.2 Transcript Blocks (Borderless & Source-Clean)
+
+1. **User Prompts (`prompt_accepted`):** Full-width `Surface` tonal band with a 1-cell `accent` left rail (`▎`) and right-aligned timestamp (`14:22`). Zero box borders.
+2. **Direct User Shell Passthrough (`!<cmd>`, `FR-026`):** Distinct `info` (`! USER SHELL`) badge + `Well` output block tagged `user-initiated · exit 0 · 14ms` so user commands are never mistaken for agent tool calls.
+3. **Thinking Trace (`thinking_delta`):** Subtle italic 1-line collapsible summary (`◌ Thinking (medium · 1.2s) …`); `ctrl+o` expands full streamed reasoning.
+4. **Tool Calls & Tabular Telemetry (`tool_requested`, `tool_started`, `tool_result`):**
+   - Single-line row with `▎` status rail + glyph (`✓` / `✗` / `⚠` / spinner) + tool name + concise target + right-aligned tabular telemetry (`3ms · ledger#14`, `+31 -8 · cp-03 · 11ms`).
+   - Built-in edits (`edit`, `write`, `apply_patch`) show up to 3 inline tinted diff lines (`ok_bg` / `bad_bg`) with `ctrl+o` or `/diff` to view full hunks.
+   - Live `bash` (`tool_output_delta`) streams inside a bounded `Well` block with a `┃` copper rail (auto-caps visible preview lines, spilling oversized logs with a readable path reference per `FR-009`).
+5. **Evidence Receipts & Done Gates (`evidence`, `turn_finished`):**
+   - Every completed turn with tool/check evidence ends with a crisp `EVIDENCE` strip backed by real `evidence_id` records (`18 passed · 0 failed · sha:9f4c2b · durable fsync 6ms   ev#09 · 1.8s`).
+   - In Shipwright `build` stage, if edits occurred after the last passing check, Mocha renders an amber `DONE GATE HELD · done · not verified` banner (`FR-025`).
+   - On resumed interrupted operations lacking durable results, Mocha renders `⚠ outcome unknown` (`FR-010`, `NFR-002`).
+6. **Compaction Divider (`compaction_status`):** Clean horizontal rule (`── compacted 148k → 24k · original history preserved above ──`). Original history stays scrollable in the TUI; taint and permissions never reset.
+7. **Scroll Lock:** Scrolling away from the live edge pins the exact source block anchor (new streaming chunks and terminal resizes never yank the reader) and displays a floating pill (`↓ 14 new lines · End`).
+
+### 4.3 The Pour (Honest Activity Strip)
+
+Sits directly above the floating composer card while a turn is active:
+- **Unknown completion:** Warm copper shimmer wave (`∙∘●∘∙··`) + active verb/target + live elapsed seconds (`Running cargo test -p mocha-tools · 1.8s`). Never invents a percentage.
+- **Measured progress** (e.g., multi-file patch staging or known test count): displays exact ratio (`18/24 tests`).
+- **Terminal progress mirror:** Emits OSC 9;4 indeterminate/determinate progress when supported and **always clears** on `Done`, `Failed`, `Interrupted`, `BudgetExhausted`, and exit (`FR-018`).
+- **Queued follow-up pill (`queue_followup`):** When messages are queued (up to 16), displays `QUEUED 1/16  "<preview>"  [Ctrl+X cancel]` directly above The Pour.
+
+### 4.4 Floating Rounded Composer Card
+
+A softly framed `╭───╮` / `╰───╯` card anchored at the bottom:
+- **Top band (`Surface`):** `❯` copper caret + multi-line text buffer (`Shift+Enter`, `Ctrl+J`, or trailing `\` + `Enter` newline; `Enter` send/queue; `ctrl+g` open in `$EDITOR` via safe `0600` temp file in `$MOCHA_HOME/tmp` invoked without `sh -c`). Bracketed paste (`DEC 2004`) is mandatory from M1 so pasted text never auto-submits; M2 collapses oversized pastes into expandable `[Pasted N lines]` chips. Supports `@<query>` workspace mentions, `!<cmd>` user shell escape (`run_user_shell`), `/<cmd>` slash commands, and terminal file-drop path detection.
+- **Bottom unified chrome band (`Elevated`):** Compact, scannable single line showing:
+  - Left: `◈ <stage>` (or `freeform`), permission mode, containment profile (`net-off` / `loopback` / `net-on`), model + thinking level (`sonnet-4 [med]`).
+  - Right: contextual shortcuts (`@file · !sh · ^G editor · ^Z rewind`).
+- **2-second Ctrl+C quit arming:** Pressing `Ctrl+C` cancels active work and replaces the bottom chrome with `Press Ctrl+C again within 2s to quit (other keys keep armed)` in `warn` contrast (`FR-001`).
+
+### 4.5 The Dock (Approvals, `/ship` Gate, Questions, Pickers & Rewind)
+
+Docked flush above the floating composer in a matching rounded frame (`╭─ ... ─╮`) so it can never scroll out of view:
+- **Permission & `/ship` Approval (`approval_required` → `respond_approval`):**
+  - Header band in `warn_bg` with `⚠ APPROVAL REQUIRED`, tier/reason (`/ship irreversible action`, `uncovered path (.env)`, or `tainted session`), and `Esc deny`.
+  - Body shows exact effective command/arguments, target paths, containment profile, and remote destination — **never** secrets (`NFR-009`).
+  - Tactile keyboard options: `[Y] Approve once` · `[S] Session grant` · `[P] Persistent rule` (when eligible) · `[D] Inspect diff` · `[N] Deny` (plus `1`–`5` / arrow keys + `Enter`).
+  - In `unattended` mode, Mocha **never** opens a waiting dock; it stops cleanly with a typed `approval_required` explanation (`FR-011`).
+- **Interactive Question (`question_required` → `respond_question`):** Same rounded dock frame with selectable options or freeform input; `Esc` dismisses without authorizing.
+- **Rewind Preview (`ctrl+z` → `preview_rewind` / `rewind`):** Lists shadow-Git checkpoints, lets user choose `[1] Code + Chat`, `[2] Code only`, or `[3] Chat only`, and explicitly discloses **Covered** files vs **Excluded** paths (`.env`, `target/`, gitignored files) and non-reversible external effects (`FR-014`).
+- **Fuzzy `@` Mention & `/` Command Pickers:** Anchor cleanly above the composer; `@` respects `.gitignore` via `ignore` and never escapes the workspace (`FR-026`).
+
+### 4.6 Wide Inspector Rail (`≥ 140 cols`, `alt+r`)
+
+Borderless 36-col `Surface` column on the right with four MVP sections separated by crisp hairlines:
+1. **WORKFLOW (`FR-025`):** Active stage, paired mode, bound ticket ID & title, live evidence gate (`✓ tests passing` / `⚠ not verified` / `✗ checks failing`) + latest `evidence_id`.
+2. **TASKS (`todo_updated`):** Live checklist (`✓` done, `●` active, `○` pending) with completion ratio (`3/4`).
+3. **CHANGED:** Modified workspace files with `+added` / `-removed` line stats (`Enter` opens `/diff` focused on that file).
+4. **CHECKPOINTS (`checkpoint_created`):** Latest shadow-Git checkpoints (`◆ cp-03` with `Ctrl+Z` hint), active containment profile (`net-off` / `loopback` / `net-on`), and workspace trust badge (`trusted` / `untrusted`).
+
+*(Note: No "Agents" section is shown in MVP because multi-agent orchestration is post-M3 per PRD §3.2.)*
+
+---
+
+## 5. Screens Beyond the Conversation
+
+### 5.1 Welcome & First-Run Guided Setup (`FR-006`, `FR-020`)
+
+- **Configured workspace:** Displays the Espresso cup mark, workspace path + Git branch (read via pure-Rust `.git/HEAD` pre-trust; never spawning `git` in an untrusted repo) + trust state (`trusted ✓` / `untrusted`), active provider connection + model (`Anthropic · claude-sonnet-4 · keychain ✓`), active Linux containment probe (`Landlock + seccomp active · net-off`), Shipwright repo status (`AGENTS.md detected · 3 ready tickets · /workflow`), and up to 3 recent sessions (`[1]`–`[3]` to resume).
+- **Fresh install (no provider connected):** Opens the guided **Provider Catalog** flow directly inside the TUI (Anthropic, OpenAI Responses, Custom in M1; full 12-provider catalog in M2) — secure API key input (masked, stored in OS keychain or named env var, never plaintext config), explicit coding-model selection, and optional saved default. Never displays a mock reply as a connected provider response.
+- **M0 walking skeleton (`FR-001`):** Displays an unmistakable `MOCK PROVIDER` badge so synthetic replies are never confused with real inference.
+
+### 5.2 Full-Width `/diff` Overlay (`get_diff`, `FR-026`)
+
+- Opens from `/diff`, `d` inside an approval dock, or selecting a file in the Rail.
+- Full-width header shows changed file count and `+N -M` totals, interactive file switcher tabs (`[1] ledger.rs`, `[2] edit.rs`), cyan hunk headers (`info_bg`), and full-width `ok_bg`/`bad_bg` unified diff lines without wrapping borders so source lines copy cleanly.
+- Keys: `j`/`k` or arrows scroll, `Tab`/`1`–`9` switch file, `c` copy hunk/file source, `Esc` return.
+
+### 5.3 Transcript Search (`ctrl+t` or `/` while scrolled, `FR-019`)
+
+- Literal Unicode search over the redacted original source history (streamed/paged from session log so 10k-entry sessions stay inside idle RSS budgets).
+- Displays match count & index (`3 of 19`), highlights hits with high-contrast `accent_bg`, and navigates with `n`/`N` or `Enter`/`Shift+Enter`; `Esc` returns while keeping reading position.
+
+---
+
+## 6. Keymap (Authoritative MVP Bindings)
+
+| Key | Context / Action |
 |---|---|
-| `enter` / `shift+enter` | Send, or queue while working / newline |
-| `ctrl+enter` | interject now (interrupt the current step and send) |
-| `esc` | Close focused overlay first; otherwise deny pending approval/question; otherwise cancel active turn |
-| `tab` | queue as a follow-up instead of steering |
-| `shift+tab` | cycle mode: auto → approve → plan; unattended requires explicit /mode selection |
-| `ctrl+o` | expand/collapse the latest group |
-| `ctrl+t` | transcript viewer and search |
-| `ctrl+z` | Preview the latest checkpoint; explicit confirmation restores (`/rewind` selects older points) |
-| `alt+f` | Focus mode |
-| `alt+j` | agent command center |
-| `alt+r` | toggle the rail |
-| `ctrl+g` | edit the input in `$EDITOR` |
-| `ctrl+r` | resume a session (idle) · history search (while typing) |
-| `pgup` / `pgdn`, wheel | scroll the transcript. `end` jumps back to the live edge. |
-| `ctrl+l` | redraw |
-| `ctrl+c` | Cancel active work and show a two-second quit hint; a second press in that window exits, regardless of composer content |
-| `?` | shortcuts sheet |
-| `1`–`9` | answer the dock |
+| `Enter` | Send prompt (idle) · queue follow-up (working) · confirm focused dock/picker option |
+| `Shift+Enter` (`Ctrl+J` / `\`+`Enter` fallback) | Insert newline in composer (bracketed paste `DEC 2004` inserts newlines without submitting) |
+| `Ctrl+Enter` (`Alt+Enter` fallback) | Interject now: cancel at safe boundary and submit composer text |
+| `Tab` / `Shift+Tab` | In open dock/picker: navigate options. In composer: `Tab` queues follow-up (up to 16); `Shift+Tab` cycles `auto → approve → plan` (`unattended` requires explicit `/mode unattended`) |
+| `Esc` | Priority chain: (1) close focused overlay/picker → (2) deny pending approval or dismiss question without authorizing → (3) cancel active turn (≤ 50 ms ack) |
+| `Ctrl+C` | Cancel active work + arm 2-second quit banner; second `Ctrl+C` within 2s exits 0 and restores terminal (other keys do not cancel the armed hint) |
+| `Ctrl+O` | Expand/collapse latest thinking trace, tool batch, or inline diff preview |
+| `Ctrl+T` | Open transcript search (`/` also opens search when scrolled back) |
+| `Ctrl+G` | Edit composer buffer in external `$EDITOR` (safe `0600` temp file in `$MOCHA_HOME/tmp`, direct exec without `sh -c`; full terminal restore on return) |
+| `Ctrl+Z` | Open latest checkpoint rewind preview (explicit confirmation required; `/rewind` picks older points) |
+| `Ctrl+R` / `Up`/`Down` | Resume session picker (when idle) · redacted prompt history search/cycling (persisted `0600` under `$MOCHA_HOME`) |
+| `Ctrl+X` | Cancel queued follow-up message |
+| `Alt+R` (`Esc r` fallback) | Toggle 36-col wide inspector rail |
+| `PgUp` / `PgDn` / Wheel / `End` | Scroll transcript with locked source anchor; `End` jumps back to live edge |
+| `Ctrl+L` | Full clean redraw |
+| `?` | Shortcuts overlay (lists only implemented MVP bindings for the current milestone) |
+| `1`–`9`, `y`/`s`/`p`/`d`/`n` | Direct decision keys when Approval/Rewind Dock owns focus |
 
-**Mouse** (on by default; `ui.mouse = false` turns it off):
-- the wheel scrolls
-- clicking expands groups and opens rail items
-- dragging selects text, and Mocha copies it via OSC 52
-- `shift`+drag falls through to the terminal's native selection
-
-**Conflicts:** macOS terminals that send `alt` as a character get `esc f` / `esc j` / `esc r` equivalents. `mocha doctor` reports keys the terminal can't deliver, including `ctrl+enter`. The fallback for that is `alt+enter`.
+**Mouse (`ui.mouse = true` default; disableable for SSH/tmux):** Wheel scrolls; clicking toggles collapsed groups or opens rail diffs; drag selects clean source text (copied via OSC 52); `Shift+drag` falls through to native terminal selection.
 
 ---
 
-## 8. Responsive behavior
+## 7. Responsive Behavior (`80×24` Minimum to Wide Desktop)
 
-MVP required operation targets 80×24 and larger. Smaller sizes collapse decorative chrome and preserve pending decisions, with a resize message if the minimum input/status area cannot fit. Historical prototype size claims are unverified in this checkout; current evidence must come from real binary PTY checks.
+| Width | Header & Stepper | Transcript & Rail | Tool Telemetry & Diffs | Dock & Composer |
+|---|---|---|---|---|
+| **≥ 140 cols** | Full header + full 8-stage Shipwright stepper + gate badge | Transcript + 36-col **Inspector Rail** (`alt+r`) | Full right-aligned telemetry (`ms · diff · sha · ev#`) + 3 inline diff lines | Horizontal dock options; full unified composer bottom strip |
+| **122–139 cols** | Full header + full 8-stage Shipwright stepper + gate badge | Transcript only (`alt+r` overlays/toggles rail) | Same | Same |
+| **80–121 cols** | Header drops cache `%` below 90; stepper compacts completed stages (`✓×4 ─ ● BUILD T-04 ─ …`) | Transcript only | Telemetry compacts (`11ms · cp-03`); paths middle-truncate (`crates/…/write.rs`) | Dock wraps cleanly; composer bottom strip keeps stage, mode, sandbox & key hints |
+| **< 80 cols (graceful floor)** | Single compact header (`◈ MOCHA · build · AUTO · 42%`); stepper merges into stage badge | Transcript only | Minimal status + target; inline diffs collapsed (`ctrl+o`) | Stacked dock options; minimal 3-row composer. If terminal is too tiny for input + pending approval, displays explicit resize notice without hiding the decision. |
 
-| Width | Top bar | Transcript | Tool rows & diffs | Dock | Status & composer | Footer |
-|---|---|---|---|---|---|---|
-| **≥ 140** | Full: path, branch, `48k of 200k`, meter | Transcript + **rail** | Stats inline · 3 diff lines | One row of choices | Cost and time right · model and mode right | All hints |
-| **100–139** | Full | Transcript only (rail via `alt+r`) | Same | One row | Same | All hints |
-| **64–99** | Drops `48k of 200k` below 90 | Same | Same | Choices stack below 72 | Same | `esc` · `shift+tab` · `?` |
-| **< 64** | Path only, `24%` without the meter below 46 | Same | Stats and `⟲` dropped · diffs hidden (`ctrl+o`) | Short label, stacked | Status: active mode + seconds + `esc` · composer may omit model | Two hints |
+**Height breakpoints:** `≥ 22` rows shows welcome cup mark; `< 22` rows uses text-only welcome; `< 16` rows folds The Pour into the composer's bottom strip to maximize transcript rows.
 
-| Height | Behavior |
+**Layout invariants:**
+- Middle-truncate long file paths (`crates/…/write.rs`), never clip the filename.
+- Right-aligned non-essential telemetry drops before colliding with left labels; active **permission mode**, **taint status**, and **pending approval action** never vanish.
+- Live `SIGWINCH` resize reflows in one frame while preserving the exact source-block scroll anchor.
+
+---
+
+## 8. Motion & Reduced Motion
+
+All animations share a single **~14 fps clock** that runs **strictly while work is active** and stops immediately when idle (zero idle wakeups):
+
+| Element | Full Motion (`ui.motion = "full"`) | Reduced Motion (`ui.motion = "reduced"` or `REDUCE_MOTION`) |
+|---|---|---|
+| **The Pour** | Copper-dot wave (`∙∘●∘∙··`) + live elapsed timer | Static `●` activity marker + 1-second elapsed timer |
+| **Running tool spinner** | Braille spinner (`⠋⠙⠹⠸⠼⠴`) | Static `●` (or `*` in ASCII) |
+| **Welcome cup steam** | Gentle 3-second rise, then stops | Static steam |
+| **Streaming text** | Coalesced up to ≤ 30 repaints/s | Same coalesced text updates |
+
+---
+
+## 9. Voice, Copy & Honest Receipts
+
+- **Concise, concrete, technical:** `edited 3 files (+129 -16)`, never "I have successfully completed modifying your files!".
+- **Numbers and IDs over adjectives:** `18 passed · 0 failed`, `42.1k/200k`, `84% cache`, `ev#09`, `cp-03`.
+- **Truthful outcomes only:**
+  - Unverified post-edit state: `done · not verified`
+  - Unconfirmed interrupted tool effect: `outcome unknown`
+  - Unacknowledged OSC 52 copy: `copy requested` (never falsely claiming `copied`; offers plain source-viewer modal when clipboard is unavailable)
+- **Dock explains *why*:** Always states the policy trigger (`tainted session`, `/ship irreversible action`, `uncovered path (.env)`).
+- **Zero emoji in UI chrome:** Crisp typographic glyphs only.
+
+---
+
+## 10. Accessibility & Terminal Security
+
+- **Color independence & `NO_COLOR`:** Every state is distinguishable by glyph, prefix, weight, or reverse-video badge with color stripped.
+- **Keyboard-first parity:** Every transcript group, diff file, rail item, search match, picker item, and dock action is reachable with keyboard alone.
+- **Hostile escape sanitization (`NFR-008`, `SLICE-007`):** Untrusted model output, file contents, command stdout/stderr, `!<cmd>` output, MCP tool names/results, workspace paths, Git branch/repo names, and approval previews can **never** emit raw terminal control sequences or spoof text direction. Mocha routes every external display string through a single sanitizer stripping hostile OSC, CSI, DCS, C0/C1 control bytes (including split-chunk sequences) and Unicode Bidi overrides (`U+202A`–`U+202E`, `U+2066`–`U+2069`) before rendering, while preserving original redacted source in session storage. Only Mocha-owned chrome emits cursor, title, OSC 52, OSC 9;4, or attention-notification (`BEL`/`OSC 9`) sequences.
+- **Attention & completion notifications (`ui.notify`, M2 `SLICE-014`):** When `ui.notify != "off"`, emits terminal attention signals (`BEL` or `OSC 9`) on `approval_required`, `question_required`, or completed turns exceeding 10 seconds so developers working across tmux panes notice blocked/finished work immediately.
+- **Credential redaction (`NFR-009`):** Known provider/MCP credentials are redacted before persistence or display, including chunked outputs and approval previews.
+
+---
+
+## 11. Rendering & Performance Rules (`NFR-001`)
+
+| Metric | Target |
 |---|---|
-| ≥ 20 | Welcome shows the cup |
-| < 20 | Welcome is text only |
-| < 16 | The status line merges into the composer's right side, and band padding rows drop |
-| < 12 | The top bar and pour merge into one row (the pour is drawn under the brand) |
+| Start to input ready (warm p95) | ≤ 20 ms |
+| Keystroke to paint (p99) | ≤ 8 ms |
+| Streaming render CPU (200 chunk/s mock workload) | ≤ 3% of one core |
+| Streaming repaint rate | Coalesced ≤ 30/s |
+| Animation timer when idle | 0 timers / 0 periodic repaints |
+| Idle RSS | ≤ 12 MB M0 mock skeleton; calibrated empirically in M1/M2 (hard ceiling ≤ 24 MB, [ADR-0007](docs/adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md)) |
+| Resume 10k-entry session log (p95) | ≤ 100 ms |
 
-**Rules that make this hold:**
-- **No truncated words.** Long paths truncate in the middle (`src/…/limiter.rs`), never at the end.
-- **Right-pinned items drop first.** When the left and right sides of a row would collide, nonessential right-side detail drops without overlap. The active mode and pending-decision meaning remain visible, moving to the status/footer if needed.
-- **Live resize** re-lays out the whole screen in one frame. The scroll position is kept relative to the turn you're reading.
-- **Overlays** have their own breakpoints. Below 60 columns, preview columns disappear and lists go full-width.
-- **Tests:** every component has snapshot tests at widths 30 / 48 / 64 / 100 / 140 / 180 and heights 12 / 24 / 46 (§14).
-
----
-
-## 9. Motion
-
-All motion shares one ~14 fps clock that runs **only while something is happening**, and stops the instant it isn't.
-
-| Motion | When |
-|---|---|
-| **The pour** fills and its drop runs | While a turn is working |
-| **The cup spinner** fills | On the running row, the current plan step, and the status line |
-| **The shimmer** sweeps the status verb | While working |
-| **The steam** rises over the cup | On the welcome screen, for 3 s |
-| **Streaming text** | As it arrives, coalesced to ≤ 30 repaints/s |
-
-- **The caret** blinks at 530 ms (the terminal default).
-- **Nothing else moves.** There are no transitions or slide-ins, and the pour's done/failed flash is the only "effect".
-- **`ui.motion = "reduced"`** (or `REDUCE_MOTION`):
-  - the pour fills in steps with no drop
-  - the spinner becomes a static `▅`
-  - the verb is static, with a once-per-second elapsed counter
-  - the steam doesn't animate
+- **Synchronized output:** Uses DEC mode `2026` synchronized updates where supported to prevent tearing, with clean fallback.
+- **O(visible) virtual scrollback:** Per-block rendered line caches invalidate only on resize or expand; full history stays on disk in JSONL.
+- **Explicit canvas paint:** Every cell paints `canvas` background so dark/light contrast stays predictable across custom/transparent terminals.
+- **Grapheme-accurate width:** All layout math uses Unicode grapheme display widths, verified with CJK and multi-byte snapshot tests.
+- **tmux / screen / SSH:** Detects OSC passthrough and `Tc`/`RGB` color capability honestly; never assumes unsupported terminal features.
 
 ---
 
-## 10. Voice and copy
-
-- Short, plain, and specific. `edited 3 files`, not "I have successfully made changes to several files".
-- Status verbs carry the brand (brewing, pouring, steeping, grinding). Everything else is literal.
-- Numbers over adjectives: `18/24 passed`, `48k of 200k`, `2m 14s`.
-- Never claim what isn't verified: `done · not verified` over `done!`.
-- Errors say what happened and what's next, in one line.
-- The dock always says *why* it's asking (`pushes to the default branch`).
-- No emoji in the UI chrome.
-
----
-
-## 11. Accessibility
-
-- **Color is never the only signal.** Every color has a glyph or word alongside it (§3.1). Bands survive `NO_COLOR` as reverse video.
-- **`NO_COLOR` and `ui.ascii`** are supported.
-- **Reduced motion** (§9).
-- **Future screen-reader mode, outside MVP:** `ui.screen_reader = true` would switch to the inline layout with no shimmer and no in-place rewrites. Output is append-only plain lines, status changes are announced as text lines, and the dock is announced with its choices.
-- **Contrast targets** are in §3.1, and they're checked for Volt dark/light. Additional palettes are future scope.
-- **Everything is reachable by keyboard.** The mouse is optional.
-
----
-
-## 12. Rendering and performance rules
-
-| Rule | Budget |
-|---|---|
-| Keystroke to paint | ≤ 8 ms p99 |
-| Streaming repaint rate | ≤ 30/s, coalesced |
-| Animation clock | ~14 fps, only while working. 0 when idle. |
-| Idle | No periodic repaints/animation timers when nothing changes; record measured CPU |
-| Bytes per streaming frame | Only changed cells. Typically < 400 bytes. |
-| Whole-process idle memory | ≤ 12 MB M0 mock skeleton; M1/M2 calibrated empirically (hard ceiling ≤ 24 MB, see [ADR-0007](docs/adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md)) |
-
-- **Alternate screen** uses synchronized output where supported, with a normal rendering fallback. This reduces tearing but does not guarantee every terminal never tears.
-- **Transcript buffer:** Mocha owns scrollback.
-  - Rendered lines are cached per block and invalidated only on resize or expand.
-  - Only the visible window is laid out, so very long sessions scroll in O(visible).
-  - The full history lives in the session log (JSONL), not in memory.
-- **Selection and copy:** Mocha's own selection, written to the clipboard with OSC 52. `shift`+drag uses the terminal's selection.
-- **Painting the canvas:** every cell gets `bg` explicitly, so terminals with transparency or custom backgrounds still look consistent (unless future `ui.background = "terminal"`).
-- **OSC 9;4** progress mirrors the pour (§4.2). The terminal title is `◒ mocha · <session> · <state>`.
-- **Width-correct text:** Unicode width via a grapheme-aware measure. CJK and emoji are tested in snapshots.
-- **tmux/screen/SSH:**
-  - OSC passthrough (hyperlinks, OSC 52, OSC 9;4, images) is detected, with a graceful fallback.
-  - No truecolor is assumed inside tmux unless `Tc`/`RGB` is set.
-- **Images:** textual attachment identity is required. Kitty, iTerm2 and Sixel rendering are future enhancements, not promised MVP terminal support.
-
----
-
-## 13. Theming and settings
+## 12. Settings (`~/.mocha/config.toml`)
 
 ```toml
 schemaVersion = 1
@@ -563,61 +339,30 @@ revision = 0
 [ui]
 layout = "full"         # full | inline
 theme = "auto"          # auto | dark | light
-palette = "volt"        # only required MVP palette
+palette = "espresso"    # required MVP palette (Espresso Dark + Oat Milk Light)
 rail = "auto"           # auto | always | never
+notify = "auto"         # auto | bell | osc9 | off
 motion = "full"         # full | reduced
 mouse = true
 ascii = false
 ```
-Themes may override only the color tokens in §3.1, never layout, glyphs, or the pour. That keeps Mocha recognizably Mocha.
+
+`--theme dark|light` overrides `MOCHA_THEME`, which overrides `ui.theme`. Unsupported palette names produce a clear typed configuration error (`FR-001`).
 
 ---
 
-## 14. Testing the UI
+## 13. UI Verification & Testing (`SLICE-001`, `SLICE-007`, `SLICE-014`, `SLICE-016`)
 
-- **Snapshot tests** (`insta`) for every component at widths 30 / 48 / 64 / 100 / 140 / 180 and heights 12 / 24 / 46. MVP runs use Volt dark/light, `NO_COLOR` and ASCII. Extra palettes and terminal-background customization are future scope. The welcome screen and the cup mark have their own snapshots.
-- **vt100 end-to-end tests:** drive the real binary in a PTY and assert screen contents. Cases:
-  - streaming
-  - the dock flow
-  - Focus toggle when that later feature is specified
-  - rail toggle
-  - resize mid-stream
-  - mouse scroll and selection
-  - the exit receipt
-- **Perf tests:** a mock provider streaming at 200 eight-byte chunks/s, with bytes per frame, repaint counts, and idle CPU asserted against §12.
-- **Visual review:** throwaway explorations live on `prototype/*` branches, never on `main`. A winner is folded into real components and rewritten properly.
+- **Snapshot tests (`insta`):** Every component and screen (Welcome, Active Loop, Shipwright Stepper & Done Gate, Approval/Taint Dock, `/diff` Overlay, `@`/`!` Ergonomics, Rewind Preview, Wide Rail) snapshotted at `80×24`, `100×30`, `120×34`, `140×40`, and `180×48`, across Espresso Dark, Oat Milk Light, `NO_COLOR`, and ASCII.
+- **Real PTY integration tests (`vt100`):** Exercise fullscreen launch, streaming `tool_output_delta`, scroll-anchor stability during resize, `Esc` 50 ms cancellation, `Ctrl+C` 2-second quit arming, terminal restoration on exit and fullscreen-setup failure fallback to inline, hostile split-chunk OSC/CSI sanitization, and exit receipt output.
+- **Performance harness:** Drives the 200 chunk/s mock workload and asserts p99 keystroke latency, streaming CPU, idle timer absence, and RSS against §11.
+- **Visual design prototypes:** Maintained under `prototypes/` (`mocha_tui_demo.py`, `showcase.html`) as living design references during implementation; prototypes are never treated as Rust runtime execution evidence.
 
 ---
 
-## 15. How we got here
+## 14. Design Evolution Record
 
-| Round | What was tried | Verdict |
+| Iteration | Exploration | Decision |
 |---|---|---|
-| 1 | Boxed layouts: Scrollback, Cockpit, Lead Board | Too boxy, too much like Pi |
-| 2 | Borderless inline: Pour, Ledger, Focus | Pour chosen, with Focus as a toggle. Later found too narrow, with weak separation between you and the agent. |
-| 3 | Palettes, ways to separate your messages, marks | The band won for separation. The pixel lettering and the caramel palette were dropped. |
-| 4 | Full: fullscreen, edge-to-edge | Right direction, but too close to its influence |
-| 5 | Full + signature: the pour, rail, dock, composer-on-band, welcome, tighter tool rows | **Accepted** |
-
-**Influence:** the fullscreen structure of round 4 was influenced by the *look* of xAI's Grok Build TUI, from its public screenshot and demo. No code was read or reused. Round 5 replaced its distinctive elements (the boxed composer with the model in its border, `◆` thought markers, the `│`-separated hints) with Mocha's own.
-
----
-
-## 16. Resolved MVP interactions
-
-Unknown progress pulses in place. Never infer completion percentage from elapsed time. Clear terminal progress/title indicators on completion, failure, cancellation, and exit. Reduced motion uses a stable activity marker.
-
-First run chooses provider, securely connects a key or environment reference, selects a coding model, and optionally saves a new-session default. Show connection, catalog, and account-access states separately. A session choice does not rewrite the saved default. Native ChatGPT connection is a separate M2 path. No mock output can appear as a real connected-provider response.
-
-Mouse capture defaults on locally. Users can disable it explicitly, including over SSH. Copy uses source blocks, not rendered gutters. OSC 52 is best effort; where acknowledgement is unavailable say "copy requested", not "copied". On unavailable/blocked clipboard support, offer a source-text viewer for terminal-native selection. Shift+drag remains a documented fallback where the terminal supports it.
-
-Inline preserves transcript, input, errors, approval/question choices, evidence, and cancellation. It omits the rail and fullscreen-only positioning. Approvals appear in the live area with the same authorization semantics. Fullscreen setup failure restores terminal state before fallback.
-
-Tab/Shift+Tab navigate within an open picker or dock, taking precedence over the composer queue action. Arrow keys move options; Enter chooses; Esc dismisses without authorizing. Transcript groups, diff review, and rail items have keyboard focus paths. Bare 1–9 answer only while the dock owns focus. The shortcuts sheet groups available navigation, input, session, and approval keys and hides deferred capabilities. Unsupported Ctrl+Enter uses Alt+Enter; built-in commands provide a path when terminals cannot deliver a shortcut.
-
-Focus mode and Focus summaries remain later work, so their rail and summary choices do not block the MVP. The MVP receipt comes from recorded evidence without a separate paid summarizer. Testing uses the verification plan's 200-chunk/second workload and fixed payload sizes.
-
-The canonical mode names and approval semantics follow the [policy matrix](docs/contracts/tools-and-policy.md#mode-decision-matrix). Unattended shows a persistent mode/scope indicator and returns to idle with an explanation when new approval is needed. It cannot open a waiting approval dock.
-
-
-Untrusted model, file, tool and server text cannot emit raw terminal control sequences. Only Mocha-generated sequences may affect cursor/screen state, title, clipboard or hyperlinks. Escape/render hostile OSC/CSI/control bytes safely, including sequences split across stream chunks and headless terminal text output. JSON output uses proper JSON escaping. Preserve original redacted source history separately from its safe rendered view.
+| Legacy v1–v5 | Boxed layouts, narrow inline variants, Volt lime palette with flat composer band | Replaced — felt dated and visually generic relative to Mocha's brand identity and Shipwright workflow. |
+| AAA Studio Round (Dec 2026) | Prototyped 3 distinct directions: **Espresso Studio** (warm architectural minimalism), **Carbon Precision** (Swiss technical instrument + 1-line Shipwright stepper + tabular telemetry), and **Velvet Noir** (editorial spatial canvas + floating rounded composer card) | **Approved Hybrid:** Espresso Studio palette, tonal transcript, left rails, & Pour + Carbon Precision's 1-line Shipwright Pipeline Stepper & tabular tool telemetry + Velvet Noir's floating rounded composer & dock cards. |

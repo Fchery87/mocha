@@ -81,7 +81,15 @@ def main():
                      "sequence": 1, "durable_sequence": 1,
                      "payload": {"tainted": False, "origin_kind": "file", "origin_ref": "f1"}}
         assert list(validators["protocol.schema.json"].iter_errors(bad_taint))
-        print("Self-test passed: project escalation, unknown method, plaintext auth, corrupted log, missing correlation IDs and taint clearing rejected.")
+        bad_palette = {"schemaVersion": 1, "revision": 0, "ui": {"palette": "volt"}}
+        assert list(validators["user-config.schema.json"].iter_errors(bad_palette))
+        bad_mcp_query = {"schemaVersion": 1, "servers": {
+            "s1": {"transport": "http", "url": "https://example.invalid/mcp?api_key=leak", "protocol_revision": "2026-07-28"}
+        }}
+        assert list(validators["mcp-config.schema.json"].iter_errors(bad_mcp_query))
+        bad_fetch_file = {"name": "web_fetch", "arguments": {"url": "file:///etc/passwd"}}
+        assert list(validators["tools.schema.json"].iter_errors(bad_fetch_file))
+        print("Self-test passed: project escalation, unknown method, plaintext auth, corrupted log, missing correlation IDs, taint clearing, stale palette, MCP query credentials, and non-HTTPS web_fetch rejected.")
     print(f"Boundary checks passed: {len(schemas)} schemas, {count} positive messages, CRC32C and OAuth metadata. Runtime pending.")
 
 

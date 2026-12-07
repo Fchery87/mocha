@@ -1,6 +1,6 @@
 # Mocha architecture and build plan
 
-Revision 8, December 3, 2026. Confirmed build baseline aligned with [PRD revision 6](02-prd.md) and ADRs [0004](adr/0004-loop-first-milestones-and-decoupled-external-gates.md)–[0007](adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md). All mechanisms and guards below are proposed until implementation evidence exists.
+Revision 8, December 6, 2026. Confirmed build baseline aligned with [PRD revision 6](02-prd.md) and ADRs [0004](adr/0004-loop-first-milestones-and-decoupled-external-gates.md)–[0008](adr/0008-linux-containment-mechanisms-and-abi.md). All mechanisms and guards below are proposed until implementation evidence exists.
 
 ## Runtime shape
 
@@ -39,7 +39,7 @@ Create modules as their tickets need them. Ten runtime libraries, one binary pac
 | `mocha-tools` | Flat built-ins, harness-owned read ledger, evidence, coordinated mutation, `web_fetch` | `core`, `policy` |
 | `mocha-mcp` | Versioned MCP tool client and resource-scoped auth (static + M3 OAuth) | `core`, `policy` |
 | `mocha-workflow` | Built-in single-lane Shipwright stage state machine, repo convention discovery, done-gate evaluation, prompt templates | `core`, `policy` |
-| `mocha-engine` | Turn state, system-prompt harness, context/compaction, budgets, queues, dispatch ordering | `core`, `proto`, `store`, `llm`, `policy`, `tools`, `mcp`, `workflow` |
+| `mocha-engine` | Turn state, system-prompt harness, context/compaction, budgets, queues, dispatch ordering, internal `ToolLifecycleHook` seam, isolated read-only sub-turn runner | `core`, `proto`, `store`, `llm`, `policy`, `tools`, `mcp`, `workflow` |
 | `mocha-tui` | Widgets, rendering, `@`/`!`/`ctrl+g`/rail/workflow UI, keyboard and terminal lifecycle | `core`, `proto` |
 | `mocha-code` binary | CLI, headless protocol client, composition root, doctor | Needed libraries for composition only |
 | `xtask` | Build, evidence, benchmark, schema sync, and release automation | No runtime ownership |
@@ -137,10 +137,10 @@ flowchart TD
 | SLICE-010 | M2 | Lane B | [Project trust, layered config & approval-gated host `web_fetch`](slices/SLICE-010/spec.md); depends on 009 |
 | SLICE-011 | M2 | Lane B | [Covered shadow-Git checkpoints, rewind, conflict review & explicit cleanup](slices/SLICE-011/spec.md); depends on 010 |
 | SLICE-012 | M2 | Lane B | [Complete Linux containment (off/loopback/scoped), descendant coverage & injection/taint regression qualification](slices/SLICE-012/spec.md); depends on 011 |
-| SLICE-013 | M2 | Lane B | [Tools-only MCP over stdio and static-bearer Streamable HTTP (`2026-07-28` & `2025-11-25`)](slices/SLICE-013/spec.md); depends on 012 |
-| SLICE-014 | M2 | Lane C | [Full TUI: virtual scroll, search, source copy, inline parity, `ctrl+g` `$EDITOR`, `/diff`, welcome, rail, themes & accessibility](slices/SLICE-014/spec.md); depends on 007, 009, 011 |
-| SLICE-015 | M2 | Lane A | [Cross-adapter continuation, `/thinking` effort control, image attachments & terminal file-drop path detection](slices/SLICE-015/spec.md); depends on 006, 008 |
-| SLICE-016 | M2 | Lane D | [Built-in single-lane Shipwright workflow engine, slash commands, mode pairing, evidence done-gates, `AGENTS.md` learning & rail integration](slices/SLICE-016/spec.md); depends on 009, 011, 014 |
+| SLICE-013 | M2 | Lane B | [Tools-only MCP over stdio and static-bearer Streamable HTTP (`2026-07-28` & `2025-11-25`) with flat deferred `mcp_search`/`mcp_call`](slices/SLICE-013/spec.md); depends on 012 |
+| SLICE-014 | M2 | Lane C | [Full TUI: virtual scroll, search, source copy, inline parity, `ctrl+g` `$EDITOR`, `/diff`, prompt history, notifications, large-paste collapse, welcome, rail, themes & accessibility](slices/SLICE-014/spec.md); depends on 007, 009, 011 |
+| SLICE-015 | M2 | Lane A | [Cross-adapter continuation, full `/thinking` effort control, image attachments, `read` on local images & terminal file-drop path detection](slices/SLICE-015/spec.md); depends on 006, 008 |
+| SLICE-016 | M2 | Lane D | [Built-in single-lane Shipwright workflow engine, slash commands, mode pairing, deterministic `/build` done-gates, isolated `/review` sub-turn, read-only `SKILL.md` discovery, `AGENTS.md` learning & rail integration](slices/SLICE-016/spec.md); depends on 009, 011, 014 |
 | SLICE-017 | M2 | Gate | [M2 daily-driver qualification across multi-file coding & Shipwright end-to-end tasks](slices/SLICE-017/spec.md); depends on 008, 012, 013, 014, 015, 016 |
 | SLICE-018 | M3 | External A | [Native ChatGPT sign-in (SIWC registration, eligible inference & lifecycle)](slices/SLICE-018/spec.md); depends on 008, 015 |
 | SLICE-019 | M3 | External B | [Remote MCP browser OAuth, GitHub Pages CIMD publication, pre-reg/DCR & protected refresh/logout](slices/SLICE-019/spec.md); depends on 013 |
@@ -150,4 +150,4 @@ flowchart TD
 
 Doc/schema/slice/permission CI guards are defined in `.github/workflows/ci.yml`. Every Rust runtime guard is PROPOSED until Ticket 01 lands and runs real failing/passing tests in CI.
 
-Current durable decisions are [0001](adr/0001-bounded-local-recovery-storage.md) through [0007](adr/0007-separate-harness-overhead-from-io-and-checkpoint-budgets.md).
+Current durable decisions are [0001](adr/0001-bounded-local-recovery-storage.md) through [0008](adr/0008-linux-containment-mechanisms-and-abi.md).

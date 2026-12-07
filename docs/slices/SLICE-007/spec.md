@@ -8,12 +8,12 @@ Status: specified from PRD Revision 6 and contracts; implementation and executio
 
 ## Interfaces and behavior
 
-Implement the M1 subset of [DESIGN.md](../../../DESIGN.md): top bar (with live context meter), the pour (honest activity vs. measured progress), transcript with live `tool_output_delta` and `thinking_delta` rows, diff tints, composer on band, basic approvals, Volt dark/light, `NO_COLOR`, ASCII fallback, 80×24 legibility, resize handling, and early terminal-control/OSC/CSI sanitization on all untrusted bytes (including split chunks).
+Implement the M1 subset of [DESIGN.md](../../../DESIGN.md): top bar (with live context meter and pure-Rust `.git/HEAD` branch display — zero `git` spawn before trust), the pour (honest activity vs. measured progress), borderless transcript with `▎` rails and live `tool_output_delta` / `thinking_delta` rows, tabular telemetry, diff tints, floating rounded composer card with mandatory **bracketed paste (`DEC 2004`)** and `Shift+Enter` / `Ctrl+J` / `\`+`Enter` newline fallbacks, basic approvals, Espresso dark/light (Espresso Dark + Oat Milk Light), `NO_COLOR`, ASCII fallback, 80×24 legibility, resize handling, and full terminal-control/OSC/CSI/Bidi sanitization on **all** untrusted/external display strings (including split chunks, paths, branch names, and approval previews).
 
 Implement core daily-driver composer escapes (FR-026):
 - `@<query>` fuzzy workspace file/folder completion backed by `ignore` (respects `.gitignore`, never escapes workspace).
-- `!<cmd>` direct user-initiated shell passthrough executed transparently under user intent and recorded in transcript without pretending it was a model action.
-- Core M1 slash commands: `/model`, `/thinking`, `/compact`, `/clear`, `/cost`, `/resume`, `/sessions`, `/help`.
+- `!<cmd>` direct user-initiated shell passthrough routed via protocol v1 `run_user_shell`, scrubbing Mocha credential env vars, redacting/sanitizing output, invalidating the workspace read ledger, and persisting `user_shell_executed` distinct from agent tool calls.
+- Core M1 slash commands: `/model`, `/thinking` (M1 Anthropic/OpenAI Responses), `/compact`, `/clear`, `/cost`, `/resume`, `/sessions`, `/help`.
 
 Fresh non-mock install enters guided provider setup (Anthropic / OpenAI Responses / Custom), never a fake mock response. Basic `mocha doctor` reports config/model validity, credential availability without values, sandbox capability probes, required external tools, and PATH shadowing honestly.
 
@@ -26,7 +26,7 @@ Run independent edit-test-repair qualification using `TASK-BUG-001` and `TASK-FE
 | 007-A01 | Headless & TUI edit-test-repair | Both complete frozen coding corpus tasks and independently graded checks with recorded command/hash evidence. |
 | 007-A02 | `@` mentions & `!` shell escape | Fuzzy `@` resolves workspace files respecting `.gitignore`; `!` runs user command cleanly and records output honestly. |
 | 007-A03 | Live progress, usage & evidence receipt | Live `tool_output_delta` / `thinking_delta` / `usage_updated` render cleanly; no invented percentage or unverified "tests passed" claim. |
-| 007-A04 | Resize, `NO_COLOR`, ASCII, 80×24 & OSC sanitization | Readable state, keyboard accessibility, terminal restoration, and hostile OSC/CSI bytes neutralized. |
+| 007-A04 | Resize, `NO_COLOR`, ASCII, 80×24, bracketed paste & OSC/Bidi sanitization | Readable state, keyboard accessibility, multiline bracketed paste never auto-submits, terminal restoration, and hostile OSC/CSI/Bidi bytes in outputs, paths, or branch names are neutralized. |
 | 007-A05 | Doctor failure & missing setup | Missing capabilities/tools/credentials shown without secret values or false passed checks; fresh start opens guided setup. |
 | 007-A06 | Regression replay | Reconstructs mechanics without live effects; untrusted stream/patch/config cases exercised. |
 | 007-A07 | M1 performance & RSS calibration | Raw JSON records startup, p99 keystroke, streaming CPU, in-process harness overhead (≤ 1 ms), durable `fsync` overhead (≤ 15 ms), and calibrated M1 RSS (≤ 24 MB ceiling). |
